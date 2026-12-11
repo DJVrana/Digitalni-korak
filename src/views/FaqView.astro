@@ -1,0 +1,35 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Faq from '@/components/Faq.astro';
+import Icon from '@/components/Icon.astro';
+import { copy } from '@/data/copy';
+import { faq } from '@/data/faq';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+import { site } from '@/config/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].faq;
+const s = t(lang);
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq[lang].map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) };
+---
+<Base lang={lang} title={c.title} description={c.description} alternates={routeAlternates('faq')} og={`${lang}/faq`} jsonLd={ld}>
+  <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      <Faq items={faq[lang]} />
+      <aside class="more">
+        <h2>{c.more}</h2>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={r('contact', lang)}><Icon name="mail" size={22} />{s.nav.contact}</a>
+          <a class="btn btn-ghost" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .more { margin-top: 3rem; padding: 1.75rem; background: var(--sky); border-radius: var(--r-card); }
+  .more h2 { font-size: 1.5rem; }
+</style>

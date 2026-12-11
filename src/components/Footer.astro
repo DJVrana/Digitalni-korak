@@ -1,0 +1,103 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, type Lang } from '@/i18n/routes';
+import { site } from '@/config/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const year = new Date().getFullYear();
+const socials = [
+  ['facebook', 'Facebook', site.social.facebook],
+  ['instagram', 'Instagram', site.social.instagram],
+  ['youtube', 'YouTube', site.social.youtube],
+  ['linkedin', 'LinkedIn', site.social.linkedin],
+] as const;
+---
+<footer class="site-footer">
+  <div class="wrap top">
+    <div class="about">
+      <a href={r('home', lang)} class="brand"><Logo lang={lang} inverted /></a>
+      <ul class="social" aria-label="Društvene mreže">
+        {socials.map(([icon, name, href]) => (
+          <li>
+            {href ? (
+              <a href={href} rel="noopener" target="_blank" aria-label={name}><Icon name={icon} size={24} /></a>
+            ) : (
+              <span class="soon" title={`${name}: ${s.footer.socialSoon}`}><Icon name={icon} size={24} /><span class="visually-hidden">{`${name}: ${s.footer.socialSoon}`}</span></span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <nav aria-label={s.footer.explore}>
+      <h2>{s.footer.explore}</h2>
+      <ul>
+        <li><a href={r('courses', lang)}>{s.nav.courses}</a></li>
+        <li><a href={r('packages', lang)}>{s.nav.packages}</a></li>
+        <li><a href={r('how', lang)}>{s.nav.how}</a></li>
+        <li><a href={r('enrol', lang)}>{s.nav.enrol}</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label={s.footer.info}>
+      <h2>{s.footer.info}</h2>
+      <ul>
+        <li><a href={r('about', lang)}>{s.nav.about}</a></li>
+        <li><a href={r('blog', lang)}>{s.nav.blog}</a></li>
+        <li><a href={r('faq', lang)}>{lang === 'hr' ? 'Česta pitanja' : 'FAQ'}</a></li>
+        <li><a href={r('privacy', lang)}>{lang === 'hr' ? 'Politika privatnosti' : 'Privacy policy'}</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2>{s.footer.contact}</h2>
+      <ul class="contact">
+        <li><Icon name="mail" size={22} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="globe" size={22} /><a href={site.url}>{site.domain}</a></li>
+        {site.phone && <li><Icon name="phone" size={22} /><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap bottom">
+    <p>
+      © {year} {site.legal.entityName ?? 'Digitalni korak'}. {s.footer.rights}
+      {site.legal.oib && <> OIB: {site.legal.oib}</>}
+    </p>
+    <p>{s.footer.madeWithAi}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #d5e2f6; margin-top: 0; }
+  .top {
+    display: grid; gap: 2.5rem 2rem; padding-block: clamp(3rem, 7vw, 4.5rem) 2.5rem;
+    grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  }
+  .brand { text-decoration: none; display: inline-block; }
+  h2 { color: #fff; font-size: 1.1rem; margin-bottom: 1rem; letter-spacing: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li + li { margin-top: 0.35rem; }
+  a { color: #e6eefb; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .contact li { display: flex; align-items: center; gap: 0.7rem; }
+  .contact :global(svg) { color: #8cbcff; flex: none; }
+  .social { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+  .social li + li { margin: 0; }
+  .social a, .social .soon {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px;
+    background: rgb(255 255 255 / 0.08); color: #fff;
+  }
+  .social a:hover { background: rgb(255 255 255 / 0.16); }
+  .social .soon { opacity: 0.45; }
+  .bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
+    padding-block: 1.4rem 1.8rem; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 0.98rem; color: #aebfdc;
+  }
+  .bottom p { margin: 0; }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+</style>

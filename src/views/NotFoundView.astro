@@ -1,0 +1,26 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+---
+<Base lang={lang} title={s.notFound.title} description={s.notFound.text} alternates={routeAlternates('home')} noindex>
+  <section class="section nf">
+    <div class="wrap-narrow">
+      <svg viewBox="0 0 220 120" class="art" aria-hidden="true"><path d="M10 110h60V75h60V40h80" fill="none" stroke="#bcd6fa" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="24" r="14" fill="#2f7ae5"/></svg>
+      <h1>{s.notFound.title}</h1>
+      <p class="lead">{s.notFound.text}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={r('home', lang)}>{s.notFound.home}</a>
+        <a class="btn btn-ghost" href={r('courses', lang)}><Icon name="cap" size={22} />{s.nav.courses}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { text-align: left; }
+  .art { width: 220px; margin-bottom: 2rem; }
+</style>

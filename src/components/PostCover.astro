@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { blogTheme } from '@/data/categories';
+import { url } from '@/i18n/routes';
+import type { Post } from '@/lib/content';
+interface Props { post: Post; large?: boolean; eager?: boolean }
+const { post, large = false, eager = false } = Astro.props;
+const th = blogTheme[post.data.category];
+let h = 0; for (const ch of post.key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+const flip = h % 2 === 0;
+const steps = 3 + (h % 3);
+---
+{post.data.image ? (
+  <img class:list={['cover', { large }]} src={url(post.data.image)} alt={post.data.imageAlt ?? ''} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1200" height="675" />
+) : (
+  <div class:list={['cover', 'cover-art', { large }]} style={`--bg:${th.bg};--fg:${th.fg}`} aria-hidden="true">
+    <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="225" fill="var(--bg)" />
+      <circle cx={flip ? 330 : 70} cy="40" r="120" fill="#fff" opacity=".45" />
+      <path d={`M${flip ? 34 : 366 - steps * 52} 200 ` + Array.from({ length: steps }, () => 'h52 v-26').join(' ')} fill="none" stroke="var(--fg)" stroke-opacity=".22" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span class="cover-icon"><Icon name={th.icon} size={large ? 72 : 52} /></span>
+  </div>
+)}
+<style>
+  .cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+  .cover-art { position: relative; overflow: hidden; color: var(--fg); }
+  .cover-art svg { width: 100%; height: 100%; }
+  .cover-icon {
+    position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 1.1rem;
+    background: #fff; border-radius: 22px; box-shadow: 0 14px 30px -16px rgb(12 37 80 / .45);
+  }
+  .large .cover-icon { padding: 1.5rem; border-radius: 28px; }
+  .large { border-radius: var(--r-panel); }
+</style>

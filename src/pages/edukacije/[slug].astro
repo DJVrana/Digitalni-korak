@@ -1,0 +1,10 @@
+---
+import View from '@/views/CourseView.astro';
+import { getCourses } from '@/lib/content';
+export async function getStaticPaths() {
+  const items = await getCourses('hr');
+  return items.map((item) => ({ params: { slug: item.data.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+---
+<View lang="hr" course={item} />

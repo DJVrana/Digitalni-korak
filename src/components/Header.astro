@@ -1,0 +1,160 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, type Lang, type RouteKey, type Alternates } from '@/i18n/routes';
+
+interface Props { lang: Lang; active?: RouteKey; alternates: Alternates }
+const { lang, active, alternates } = Astro.props;
+const s = t(lang);
+const items: Array<[RouteKey, string]> = [
+  ['home', s.nav.home],
+  ['about', s.nav.about],
+  ['courses', s.nav.courses],
+  ['packages', s.nav.packages],
+  ['blog', s.nav.blog],
+  ['how', s.nav.how],
+  ['contact', s.nav.contact],
+];
+const other: Lang = lang === 'hr' ? 'en' : 'hr';
+const otherHref = alternates[other] ?? r('home', other);
+---
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a href={r('home', lang)} class="brand" aria-label={`Digitalni korak – ${s.nav.home}`}>
+      <Logo lang={lang} />
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label={s.nav.main} data-nav>
+      <ul class="nav-list">
+        {items.map(([key, label]) => (
+          <li>
+            <a href={r(key, lang)} aria-current={active === key ? 'page' : undefined}>{label}</a>
+          </li>
+        ))}
+      </ul>
+      <div class="nav-tools">
+        <div class="lang" role="group" aria-label={s.nav.langLabel}>
+          <a href={lang === 'hr' ? undefined : otherHref} lang="hr" hreflang="hr" aria-current={lang === 'hr' ? 'true' : undefined} data-lang-link="hr">HR</a>
+          <span aria-hidden="true">|</span>
+          <a href={lang === 'en' ? undefined : otherHref} lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined} data-lang-link="en">EN</a>
+        </div>
+        <a class="btn btn-primary btn-sm nav-cta" href={r('enrol', lang)}>
+          <Icon name="user" size={20} />{s.nav.enrol}
+        </a>
+      </div>
+    </nav>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>
+      <span class="menu-open"><Icon name="menu" size={26} /></span>
+      <span class="menu-close"><Icon name="close" size={26} /></span>
+      <span class="menu-label" data-open={s.nav.menu} data-close={s.nav.close}>{s.nav.menu}</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const btn = header.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const label = btn.querySelector<HTMLElement>('.menu-label')!;
+  const nav = header.querySelector<HTMLElement>('[data-nav]')!;
+  const mq = window.matchMedia('(min-width: 1260px)');
+
+  function setOpen(open: boolean) {
+    btn.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-locked', open);
+    label.textContent = open ? label.dataset.close! : label.dataset.open!;
+    if (open) nav.querySelector<HTMLElement>('a')?.focus();
+  }
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+  });
+  mq.addEventListener('change', () => setOpen(false));
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Zapamti odabrani jezik
+  header.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
+    a.addEventListener('click', () => { try { localStorage.setItem('dk-lang', a.dataset.langLink!); } catch {} }),
+  );
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .site-header.is-scrolled { border-color: var(--line); box-shadow: 0 6px 20px -16px rgb(12 37 80 / .35); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 84px; }
+  .brand { text-decoration: none; flex: none; }
+
+  .nav { display: flex; align-items: center; gap: 1.25rem; }
+  .nav-cta { white-space: nowrap; }
+  .nav-list { display: flex; gap: 0.2rem; list-style: none; margin: 0; padding: 0; }
+  .nav-list a {
+    position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.6rem;
+    font-family: var(--font-head); font-weight: 650; font-size: 1.02rem; color: var(--ink); text-decoration: none; white-space: nowrap;
+    border-radius: 10px;
+  }
+  .nav-list a::after {
+    content: ''; position: absolute; left: 0.6rem; right: 0.6rem; bottom: 6px; height: 3px; border-radius: 3px;
+    background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out);
+  }
+  .nav-list a[aria-current='page'] { color: var(--blue); }
+  .nav-list a[aria-current='page']::after { transform: scaleX(1); }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-list a:hover { color: var(--blue); }
+    .nav-list a:hover::after { transform: scaleX(1); }
+  }
+  .nav-tools { display: flex; align-items: center; gap: 0.75rem; }
+  .lang { display: flex; align-items: center; gap: 0.15rem; font-family: var(--font-head); font-weight: 700; color: #8a9bb8; }
+  .lang a { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 10px; color: var(--muted); text-decoration: none; }
+  .lang a[aria-current] { color: var(--ink); background: var(--sky); }
+  .lang a[href]:hover { color: var(--blue); }
+
+  .menu-btn {
+    display: none; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0 0.9rem 0 0.7rem;
+    font: 700 1rem var(--font-head); color: var(--ink); background: var(--sky); border: 0; border-radius: var(--r-btn); cursor: pointer;
+  }
+  .menu-btn:active { transform: scale(0.97); }
+  .menu-close { display: none; }
+  .is-open .menu-open { display: none; }
+  .is-open .menu-close { display: block; }
+
+  @media (max-width: 1259.98px) {
+    .menu-btn { display: inline-flex; }
+    .nav {
+      position: fixed; inset: 84px 0 auto 0; height: calc(100dvh - 84px);
+      flex-direction: column; align-items: stretch; justify-content: space-between; gap: 1.5rem;
+      padding: 1rem var(--gutter) 2rem; background: #fff; border-top: 1px solid var(--line);
+      overflow-y: auto; visibility: hidden; opacity: 0; transform: translateY(-8px);
+      transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 240ms;
+    }
+    .is-open .nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .nav-list { flex-direction: column; gap: 0; }
+    .nav-list li + li { border-top: 1px solid var(--line); }
+    .nav-list a { min-height: 60px; font-size: 1.3rem; padding: 0 0.25rem; width: 100%; }
+    .nav-list a::after { display: none; }
+    .nav-list a[aria-current='page'] { box-shadow: inset 4px 0 0 var(--accent); padding-left: 1rem; }
+    .nav-tools { flex-direction: column-reverse; align-items: stretch; gap: 1rem; }
+    .nav-cta { min-height: 3.5rem; font-size: 1.15rem; }
+    .lang { justify-content: center; font-size: 1.15rem; }
+  }
+  @media (max-width: 480px) {
+    .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .menu-btn { padding: 0 0.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav { transition: none !important; }
+  }
+</style>
+<style is:global>
+  .menu-locked { overflow: hidden; }
+</style>

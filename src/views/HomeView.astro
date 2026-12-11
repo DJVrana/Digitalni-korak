@@ -1,0 +1,220 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import HeroArt from '@/components/HeroArt.astro';
+import PhotoSlot from '@/components/PhotoSlot.astro';
+import CourseCard from '@/components/CourseCard.astro';
+import PackageCard from '@/components/PackageCard.astro';
+import PostCard from '@/components/PostCard.astro';
+import Steps from '@/components/Steps.astro';
+import WhyUs from '@/components/WhyUs.astro';
+import Faq from '@/components/Faq.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { copy } from '@/data/copy';
+import { faq } from '@/data/faq';
+import { categoryIcon, categoryOrder } from '@/data/categories';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+import { getCourses, getPackages, getPosts } from '@/lib/content';
+import { site } from '@/config/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].home;
+const how = copy[lang].how;
+const s = t(lang);
+const courses = await getCourses(lang);
+const packages = await getPackages(lang);
+const posts = (await getPosts(lang)).slice(0, 3);
+const popular = courses.filter((x) => x.data.popular).slice(0, 3);
+---
+<Base lang={lang} title={c.title} description={c.description} active="home" alternates={routeAlternates('home')} og={`${lang}/home`}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>{c.h1.replace(/\.$/, '')}{c.h1.endsWith('.') && <span class="punct">.</span>}</h1>
+        <p class="lead">{c.sub}</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={r('courses', lang)}><Icon name="cap" size={24} />{c.ctaCourses}</a>
+          <a class="btn btn-ghost" href={r('enrol', lang)}><Icon name="calendar" size={22} />{c.ctaReserve}</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <PhotoSlot src={site.photos.hero} alt={lang === 'hr' ? 'Osoba sudjeluje u online edukaciji putem laptopa' : 'A person taking part in an online course on a laptop'} eager>
+          <HeroArt lang={lang} />
+        </PhotoSlot>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="facts card">
+      {c.facts.map(([icon, label]) => (
+        <li><span class="fi"><Icon name={icon as any} size={28} /></span>{label}</li>
+      ))}
+    </ul>
+  </div>
+
+  <section class="section learn" id="sto-ucimo">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="stepped">{c.learnTitle}</h2>
+        <p>{c.learnSub}</p>
+      </div>
+      <div class="grid grid-4">
+        {categoryOrder.map((cat, i) => (
+          <article class="topic card" data-reveal style={`--d:${i * 60}ms`}>
+            <span class="t-ico"><Icon name={categoryIcon[cat]} size={34} /></span>
+            <h3>{s.categories[cat]}</h3>
+            <p>{c.learn[cat]}</p>
+            <a class="link-more" href={r('courses', lang, `?tema=${cat}`)} aria-label={`${c.learnMore}: ${s.categories[cat]}`}><span>{c.learnMore}</span><Icon name="chevron" size={20} /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="wrap">
+      <div class="head-row">
+        <div class="section-head left">
+          <h2 class="stepped left">{c.popularTitle}</h2>
+          <p>{c.popularSub}</p>
+        </div>
+        <a class="btn btn-soft" href={r('courses', lang)}>{c.allCourses}</a>
+      </div>
+      <div class="grid grid-3">
+        {popular.map((course) => <CourseCard course={course} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="stepped">{how.title}</h2>
+        <p>{how.lead}</p>
+      </div>
+      <Steps steps={how.steps as any} />
+      <p class="center-link"><a class="link-more" href={r('how', lang)}><span>{lang === 'hr' ? 'Detaljnije o tome kako izgleda edukacija' : 'More about what a session looks like'}</span><Icon name="chevron" size={20} /></a></p>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="paketi">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="stepped">{c.packagesTitle}</h2>
+        <p>{c.packagesSub}</p>
+      </div>
+      <div class="grid grid-3 pk">
+        {packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <WhyUs lang={lang} />
+
+  <div class="wrap">
+    <aside class="fun" data-reveal>
+      <span class="fun-ico"><Icon name="bulb" size={34} /></span>
+      <p><strong>{c.funTitle}</strong> {c.fun}</p>
+    </aside>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head-row">
+        <div class="section-head left">
+          <h2 class="stepped left">{c.blogTitle}</h2>
+          <p>{c.blogSub}</p>
+        </div>
+        <a class="btn btn-soft" href={r('blog', lang)}>{c.allPosts}</a>
+      </div>
+      <div class="grid grid-3">
+        {posts.map((p) => <PostCard post={p} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint faq-sec">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 class="stepped left">{c.faqTitle}</h2>
+        <p class="lead">{copy[lang].faq.lead}</p>
+        <a class="btn btn-ghost" href={r('faq', lang)}>{c.allFaq}</a>
+      </div>
+      <Faq items={faq[lang].slice(0, 5)} />
+    </div>
+  </section>
+
+  <div class="section-tint"><CtaBand lang={lang} /></div>
+</Base>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(60% 90% at 85% 30%, #d9e9fd 0%, transparent 70%),
+      linear-gradient(180deg, #f2f7fe 0%, #ffffff 100%);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(5rem, 9vw, 6.5rem);
+  }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+  .hero-copy h1 { margin-bottom: 0.45em; }
+  .hero-copy h1::after {
+    content: ''; display: block; width: 92px; height: 16px; margin-top: 0.3em;
+    background: var(--step-mark) no-repeat left center / contain;
+  }
+  .hero-copy .lead { max-width: 34rem; margin-bottom: 2rem; }
+  .hero-media { position: relative; margin-right: clamp(-2rem, -2vw, 0rem); }
+  .hero-media :global(.photo) { aspect-ratio: 6 / 5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * { animation: hero-in 640ms var(--ease-out) both; }
+    .hero-copy > :nth-child(2) { animation-delay: 80ms; }
+    .hero-copy > :nth-child(3) { animation-delay: 150ms; }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+  }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-media { max-width: 560px; margin-inline: auto; width: 100%; }
+  }
+
+  .facts {
+    position: relative; z-index: 2; margin: -3.25rem 0 0; padding: 1.25rem clamp(1rem, 3vw, 2rem);
+    list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; border-radius: 20px;
+  }
+  .facts li { display: flex; align-items: center; gap: 0.8rem; font-family: var(--font-head); font-weight: 700; color: var(--ink); font-size: 1.05rem; line-height: 1.25; }
+  .facts li + li { border-left: 1px solid var(--line); padding-left: 1rem; }
+  .fi { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--sky); color: var(--blue); }
+  @media (max-width: 980px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts li:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 520px) {
+    .facts { grid-template-columns: 1fr; gap: 0.85rem; }
+    .facts li + li { border-left: 0; padding-left: 0; }
+  }
+
+  .learn { padding-top: calc(var(--section) * 0.85); }
+  .topic { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem 1.2rem; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .topic:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); } }
+  .t-ico { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 0.4rem; }
+  .topic h3 { margin: 0; font-size: 1.3rem; }
+  .topic p { color: var(--muted); margin: 0; flex: 1; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: clamp(2rem, 4vw, 2.75rem); }
+  .head-row .section-head { margin-bottom: 0; }
+  .center-link { display: flex; justify-content: center; text-align: center; margin: 2.5rem 0 0; }
+
+  .pk { align-items: stretch; }
+
+  .fun {
+    display: flex; align-items: center; gap: 1.25rem; margin-block: 0 0; padding: 1.4rem clamp(1.25rem, 3vw, 2rem);
+    background: var(--sky); border-radius: 20px; font-size: 1.15rem; color: var(--ink);
+  }
+  .fun p { margin: 0; }
+  .fun-ico { flex: none; color: var(--blue); padding-right: 1.25rem; border-right: 2px solid var(--sky-2); }
+
+  .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .faq-grid .lead { margin-bottom: 1.5rem; }
+  @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } }
+</style>

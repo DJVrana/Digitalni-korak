@@ -1,0 +1,71 @@
+---
+import '@/styles/forms.css';
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, type Lang } from '@/i18n/routes';
+import { forms } from '@/config/site';
+import type { Course } from '@/lib/content';
+
+interface Props { lang: Lang; courses: Course[] }
+const { lang, courses } = Astro.props;
+const s = t(lang).form;
+const id = 'contact';
+const sid = `${id}-ok`;
+const other = lang === 'hr' ? 'Nešto drugo / nisam siguran' : 'Something else / not sure';
+const pk = lang === 'hr' ? 'Paketi edukacija' : 'Course packages';
+const split = s.consentContact.split(lang === 'hr' ? 'Politiku privatnosti' : 'Privacy Policy');
+---
+<form class="form" novalidate data-form data-kind="contact" data-provider={forms.provider} data-endpoint={forms.endpoint ?? ''} data-success={sid} data-msgs={JSON.stringify(s)}>
+  <div class="form-alert" data-error-summary tabindex="-1" hidden role="alert">{s.errorsTitle}</div>
+  <div class="row">
+    <div class="field">
+      <label for={`${id}-name`}>{s.name}</label>
+      <input id={`${id}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${id}-name-err`} />
+      <p class="err" id={`${id}-name-err`} data-error-for="name" hidden></p>
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>{s.email}</label>
+      <input id={`${id}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${id}-email-err`} />
+      <p class="err" id={`${id}-email-err`} data-error-for="email" hidden></p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for={`${id}-phone`}>{s.phone} <span class="opt">({s.optional})</span></label>
+      <input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" aria-describedby={`${id}-phone-err`} />
+      <p class="err" id={`${id}-phone-err`} data-error-for="phone" hidden></p>
+    </div>
+    <div class="field">
+      <label for={`${id}-topic`}>{s.topic}</label>
+      <select id={`${id}-topic`} name="topic">
+        {courses.map((c) => <option>{c.data.title}</option>)}
+        <option>{pk}</option>
+        <option selected>{other}</option>
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for={`${id}-message`}>{s.message}</label>
+    <textarea id={`${id}-message`} name="message" required aria-describedby={`${id}-message-err`}></textarea>
+    <p class="err" id={`${id}-message-err`} data-error-for="message" hidden></p>
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="check">
+    <input id={`${id}-consent`} name="consent" type="checkbox" required aria-describedby={`${id}-consent-err`} />
+    <label for={`${id}-consent`}>{split[0]}<a href={r('privacy', lang)} target="_blank">{s.privacyLink}</a>{split[1]}</label>
+    <p class="err" id={`${id}-consent-err`} data-error-for="consent" hidden></p>
+  </div>
+  <div class="form-alert" data-send-error tabindex="-1" hidden role="alert">{s.errSend} <a href="mailto:info@digitalnikorak.hr">info@digitalnikorak.hr</a>.</div>
+  <button class="btn btn-primary btn-block" type="submit"><Icon name="mail" size={22} />{s.submitContact}</button>
+</form>
+<div class="form-success" id={sid} tabindex="-1" hidden role="status">
+  <div class="ok-ico"><Icon name="check" size={30} /></div>
+  <h3>{s.okContactTitle}</h3>
+  <p>{s.okContactText}</p>
+  {forms.provider === 'none' && <p class="test">{s.testNotice}</p>}
+  <button type="button" class="btn btn-ghost btn-sm" data-again>{lang === 'hr' ? 'Nova poruka' : 'New message'}</button>
+</div>
+<script>
+  import { initForm } from '@/lib/forms-client';
+  document.querySelectorAll<HTMLFormElement>('form[data-kind="contact"]').forEach(initForm);
+</script>

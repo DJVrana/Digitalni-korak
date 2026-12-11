@@ -1,0 +1,32 @@
+---
+import { t } from '@/i18n/ui';
+import type { Lang } from '@/i18n/routes';
+interface Props { lang: Lang; inverted?: boolean; showSlogan?: boolean }
+const { lang, inverted = false, showSlogan = true } = Astro.props;
+---
+<span class:list={['logo', { inverted }]}>
+  <svg class="logo-mark" viewBox="0 0 48 40" aria-hidden="true">
+    <rect x="7" y="4" width="34" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3.4" />
+    <path d="M13.5 22h7.5v-5.5h7.5V11h6" fill="none" stroke="var(--logo-accent)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M2.5 33.5h43" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+  </svg>
+  <span class="logo-text">
+    <span class="logo-name">Digitalni korak</span>
+    {showSlogan && <span class="logo-slogan">{t(lang).slogan}</span>}
+  </span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--ink); --logo-accent: var(--accent); }
+  .logo.inverted { color: #fff; --logo-accent: #8cbcff; }
+  .logo-mark { width: 52px; height: auto; flex: none; }
+  .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo-name { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; color: inherit; }
+  .logo:not(.inverted) .logo-name { color: var(--blue); }
+  .logo-slogan { font-size: 0.86rem; font-weight: 700; color: inherit; opacity: 0.85; margin-top: 0.15rem; }
+  @media (max-width: 420px) {
+    .logo-mark { width: 42px; }
+    .logo-name { font-size: 1.28rem; }
+    .logo-slogan { font-size: 0.78rem; }
+  }
+</style>

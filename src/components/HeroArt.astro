@@ -1,0 +1,135 @@
+---
+import { person } from '@/lib/people';
+import type { Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = lang === 'hr'
+  ? { title: 'Online seminar', q: 'Kako napisati poslovni e-mail?', a: 'Evo prijedloga u tri koraka…', you: 'Vi', trainer: 'Predavač' }
+  : { title: 'Online session', q: 'How do I write a business email?', a: 'Here is a three-step draft…', you: 'You', trainer: 'Trainer' };
+
+const presenter = person({ x: 0, y: 0, s: 2.35, skin: '#f2c7a5', hair: '#4a2e22', shirt: '#2f7ae5', style: 'long', collar: '#e8f1fd' });
+const p1 = person({ x: 0, y: 0, s: 0.78, skin: '#e7b993', hair: '#c9ced8', shirt: '#7a8fb5', style: 'grey', glasses: true });
+const p2 = person({ x: 0, y: 0, s: 0.78, skin: '#c98d68', hair: '#2a1c16', shirt: '#1b7348', style: 'curly' });
+const p3 = person({ x: 0, y: 0, s: 0.78, skin: '#f3d0b5', hair: '#b6875a', shirt: '#d9a43b', style: 'bun', glasses: true });
+---
+<svg class="hero-art" viewBox="0 0 600 520" role="img" aria-labelledby="hero-art-title">
+  <title id="hero-art-title">{lang === 'hr' ? 'Ilustracija: online edukacija na laptopu s predavačicom i polaznicima' : 'Illustration: an online session on a laptop with a trainer and participants'}</title>
+  <defs>
+    <linearGradient id="ha-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcebfd" />
+      <stop offset="1" stop-color="#f4f8fe" />
+    </linearGradient>
+    <linearGradient id="ha-screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef5ff" />
+      <stop offset="1" stop-color="#d9e8fc" />
+    </linearGradient>
+    <filter id="ha-shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0c2550" flood-opacity="0.16" />
+    </filter>
+    <clipPath id="ha-main"><rect x="0" y="0" width="236" height="178" rx="12" /></clipPath>
+    <clipPath id="ha-tile"><rect x="0" y="0" width="92" height="54" rx="9" /></clipPath>
+  </defs>
+
+  <path class="ha-blob" d="M92 84C160 18 300 6 420 40s176 132 156 248-96 196-232 214S96 478 48 380 24 150 92 84Z" fill="url(#ha-bg)" />
+  <!-- korak motiv u pozadini -->
+  <path d="M28 470h80v-44h80v-44" fill="none" stroke="#bcd6fa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+
+  <!-- laptop -->
+  <g class="ha-laptop" filter="url(#ha-shadow)">
+    <rect x="104" y="126" width="398" height="262" rx="18" fill="#0c2550" />
+    <rect x="116" y="138" width="374" height="238" rx="10" fill="url(#ha-screen)" />
+    <path d="M70 392h466l-24 30a12 12 0 0 1-9.5 4.6H103.5A12 12 0 0 1 94 422Z" fill="#c4d4ea" />
+    <path d="M70 392h466" stroke="#9fb4d3" stroke-width="3" />
+    <rect x="270" y="394" width="66" height="7" rx="3.5" fill="#9fb4d3" />
+  </g>
+
+  <!-- prozor poziva -->
+  <g transform="translate(128 150)">
+    <circle cx="8" cy="8" r="4" fill="#ef6b5b" />
+    <text x="20" y="12.5" font-family="var(--font-head)" font-weight="700" font-size="12" fill="#163469">{L.title}</text>
+    <g transform="translate(0 24)">
+      <g clip-path="url(#ha-main)">
+        <rect width="236" height="178" fill="#cfe2fb" />
+        <rect x="150" y="18" width="62" height="50" rx="6" fill="#fff" opacity=".75" />
+        <path d="M160 52l12-12 10 8 12-14 10 10" fill="none" stroke="#2f7ae5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M34 178c0-14 8-26 20-30" stroke="#8fb5e6" stroke-width="5" fill="none" opacity=".5" />
+        <g transform="translate(104 98)" set:html={presenter} />
+      </g>
+      <rect x="8" y="150" width="74" height="20" rx="10" fill="#0c2550" opacity=".78" />
+      <text x="45" y="164" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="#fff">{L.trainer}</text>
+    </g>
+    <g transform="translate(246 24)">
+      {[p1, p2, p3].map((p, i) => (
+        <g transform={`translate(0 ${i * 62})`}>
+          <g clip-path="url(#ha-tile)">
+            <rect width="92" height="54" fill={['#e3ecf8', '#dff0e7', '#fbefd6'][i]} />
+            <g transform="translate(46 26)" set:html={p} />
+          </g>
+        </g>
+      ))}
+    </g>
+    <g transform="translate(70 210)">
+      {[0, 1, 2, 3].map((i) => (
+        <circle cx={i * 26} cy="0" r="8.5" fill={i === 3 ? '#ef6b5b' : '#ffffff'} stroke="#b9cbe5" stroke-width="1.5" />
+      ))}
+    </g>
+  </g>
+
+  <!-- poruka/chat – praktični primjer -->
+  <g class="ha-float" style="--i:0">
+    <g transform="translate(338 404)" filter="url(#ha-shadow)">
+      <rect width="232" height="86" rx="16" fill="#fff" />
+      <text x="16" y="28" font-family="var(--font-body)" font-size="13" font-weight="700" fill="#45577a">{L.you}</text>
+      <text x="16" y="48" font-family="var(--font-body)" font-size="14.5" fill="#0c2550">{L.q}</text>
+      <rect x="16" y="60" width="150" height="14" rx="7" fill="#e8f1fd" />
+      <text x="24" y="71" font-family="var(--font-body)" font-size="10.5" fill="#1546a0">{L.a}</text>
+    </g>
+  </g>
+
+  <!-- plutajuće ikone -->
+  <g class="ha-float" style="--i:1">
+    <g transform="translate(36 150)" filter="url(#ha-shadow)">
+      <rect width="72" height="72" rx="18" fill="#fff" />
+      <g transform="translate(18 18) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5Z" />
+        <path d="M12.5 8.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#2f7ae5" stroke-width="1.2" />
+      </g>
+    </g>
+  </g>
+  <g class="ha-float" style="--i:2">
+    <g transform="translate(48 250)" filter="url(#ha-shadow)">
+      <rect width="64" height="64" rx="16" fill="#fff" />
+      <g transform="translate(14 14) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="15" rx="2.5" /><path d="M3 8.5h18" /><path d="M13 12.2l6.2 2.3-2.7 1.1-1.1 2.7z" fill="#2f7ae5" />
+      </g>
+    </g>
+  </g>
+  <g class="ha-float" style="--i:3">
+    <g transform="translate(470 56)" filter="url(#ha-shadow)">
+      <rect width="84" height="84" rx="20" fill="#1546a0" />
+      <text x="42" y="54" text-anchor="middle" font-family="var(--font-head)" font-weight="800" font-size="30" fill="#fff">AI</text>
+      <g stroke="#8cbcff" stroke-width="3" stroke-linecap="round">
+        <path d="M28 14v-6M42 14v-6M56 14v-6M28 76v-6M42 76v-6M56 76v-6" />
+      </g>
+    </g>
+  </g>
+  <g class="ha-float" style="--i:4">
+    <g transform="translate(372 64)" filter="url(#ha-shadow)">
+      <rect width="62" height="62" rx="16" fill="#fff" />
+      <g transform="translate(13 13) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.3-1.6-1.3-2.9 0-1 .8-1.7 1.8-1.7h2.2a3.9 3.9 0 0 0 3.9-3.9C20.4 6.4 16.7 3.5 12 3.5Z" />
+        <circle cx="7.6" cy="11" r="1.1" fill="#2f7ae5" /><circle cx="10" cy="7.4" r="1.1" fill="#2f7ae5" /><circle cx="14.6" cy="7.6" r="1.1" fill="#2f7ae5" />
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .hero-art { width: 100%; height: auto; overflow: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ha-laptop { animation: ha-rise 700ms var(--ease-out) both; }
+    .ha-float { animation: ha-pop 560ms var(--ease-out) both; animation-delay: calc(320ms + var(--i) * 85ms); transform-box: fill-box; transform-origin: center; }
+  }
+  @keyframes ha-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes ha-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
+</style>

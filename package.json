@@ -1,0 +1,21 @@
+{
+  "name": "digitalni-korak",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:launch": "LAUNCH=1 astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.5.0",
+    "satori": "^0.64.3"
+  }
+}

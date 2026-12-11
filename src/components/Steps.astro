@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+interface Props { steps: Array<[string, string]> }
+const { steps } = Astro.props;
+const icons = ['list', 'calendar', 'checkCircle'] as const;
+---
+<ol class="steps">
+  {steps.map(([title, text], i) => (
+    <li class="step" data-reveal style={`--d:${i * 70}ms`}>
+      <span class="ico"><Icon name={icons[i] ?? 'check'} size={34} /></span>
+      <div>
+        <h3><span class="n">{i + 1}.</span> {title}</h3>
+        <p>{text}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .step { position: relative; display: flex; gap: 1.1rem; align-items: flex-start; }
+  .ico { display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--sky); color: var(--blue); box-shadow: inset 0 0 0 6px #fff, 0 0 0 1px var(--line); }
+  h3 { font-size: 1.3rem; margin: 0.6rem 0 0.35rem; }
+  .n { color: var(--blue); }
+  p { color: var(--muted); margin: 0; }
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: 1fr; gap: 1.75rem; }
+  }
+</style>

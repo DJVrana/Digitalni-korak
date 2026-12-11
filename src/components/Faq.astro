@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: Array<{ q: string; a: string }> }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((it) => (
+    <details>
+      <summary><span>{it.q}</span><Icon name="chevronDown" size={24} class="chev" /></summary>
+      <div class="a"><p>{it.a}</p></div>
+    </details>
+  ))}
+</div>
+<style>
+  .faq { display: grid; gap: 0.75rem; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 16px; transition: border-color 180ms ease, box-shadow 180ms ease; }
+  details[open] { border-color: var(--sky-2); box-shadow: var(--shadow-card); }
+  summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; cursor: pointer; list-style: none;
+    padding: 1.15rem 1.35rem; font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; color: var(--ink); min-height: 60px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--blue); }
+  summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
+  :global(.chev) { flex: none; color: var(--blue); transition: transform 220ms var(--ease-out); }
+  details[open] :global(.chev) { transform: rotate(180deg); }
+  .a { padding: 0 1.35rem 1.25rem; color: var(--text); max-width: 70ch; }
+  .a p { margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .a { animation: faq-in 240ms var(--ease-out); }
+    @keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } }
+  }
+</style>

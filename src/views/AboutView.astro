@@ -1,0 +1,69 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import PhotoSlot from '@/components/PhotoSlot.astro';
+import LearnersArt from '@/components/LearnersArt.astro';
+import WhyUs from '@/components/WhyUs.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { copy } from '@/data/copy';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+import { site } from '@/config/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].about;
+const s = t(lang);
+---
+<Base lang={lang} title={c.title} description={c.description} active="about" alternates={routeAlternates('about')} og={`${lang}/about`}>
+  <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
+  <section class="section">
+    <div class="wrap a-grid">
+      <div class="prose story">
+        {c.body.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="media">
+        <PhotoSlot src={site.photos.about} alt={lang === 'hr' ? 'Polaznici Digitalnog koraka' : 'Digitalni korak participants'}>
+          <LearnersArt lang={lang} />
+        </PhotoSlot>
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap">
+      <h2 class="stepped left">{c.valuesTitle}</h2>
+      <div class="grid grid-3 values">
+        {c.values.map(([icon, title, text]) => (
+          <div class="value card">
+            <span class="ico"><Icon name={icon as any} size={30} /></span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <WhyUs lang={lang} />
+  <section class="section team">
+    <div class="wrap">
+      <h2 class="stepped left">{c.teamTitle}</h2>
+      <div class="team-slot">
+        <span class="ico"><Icon name="users" size={34} /></span>
+        <p>{c.teamText}</p>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+<style>
+  .a-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .story p:first-child { font-size: 1.3rem; color: var(--ink); }
+  .values .value { padding: 1.6rem; }
+  .ico { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 1rem; }
+  .value p { color: var(--muted); margin: 0; }
+  .team { padding-bottom: calc(var(--section) * 0.6); }
+  .team-slot { display: flex; align-items: center; gap: 1.25rem; padding: 1.75rem; border: 2px dashed var(--sky-2); border-radius: var(--r-card); }
+  .team-slot .ico { margin: 0; flex: none; }
+  .team-slot p { margin: 0; color: var(--muted); font-size: 1.15rem; }
+  @media (max-width: 900px) { .a-grid { grid-template-columns: 1fr; } .media { max-width: 520px; } }
+</style>

@@ -1,0 +1,120 @@
+# Administracija sadržaja – Digitalni korak
+# Prijava: GitHub račun s pristupom repozitoriju.
+# PROVJERITI: naziv repozitorija i grane prije prvog korištenja.
+backend:
+  name: github
+  repo: DJVrana/digitalni-korak
+  branch: main
+
+# Nacrti se spremaju kao posebna grana dok se ne objave
+publish_mode: editorial_workflow
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+i18n:
+  structure: multiple_folders
+  locales: [hr, en]
+  default_locale: hr
+
+collections:
+  - name: blog
+    label: Blog članci
+    label_singular: Članak
+    folder: src/content/blog
+    create: true
+    i18n: true
+    slug: '{{fields.slug}}'
+    summary: '{{title}} ({{date}})'
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Naslov, widget: string, i18n: true }
+      - { name: slug, label: 'URL (npr. kako-koristiti-chatgpt)', widget: string, i18n: true, pattern: ['^[a-z0-9-]+$', 'Samo mala slova, brojke i crtice'] }
+      - { name: description, label: 'Kratki opis (prikazuje se na kartici i u Googleu, do 160 znakova)', widget: text, i18n: true }
+      - { name: date, label: Datum objave, widget: datetime, format: 'YYYY-MM-DD', time_format: false, i18n: duplicate }
+      - name: category
+        label: Kategorija
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: ChatGPT savjeti, value: chatgpt-savjeti }
+          - { label: AI alati, value: ai-alati }
+          - { label: AI za poduzetnike, value: ai-za-poduzetnike }
+          - { label: Digitalne vještine, value: digitalne-vjestine }
+          - { label: Novosti iz svijeta AI-ja, value: novosti }
+          - { label: Vodiči i tutorijali, value: vodici }
+      - { name: image, label: 'Naslovna fotografija (neobavezno – bez nje se prikazuje ilustracija)', widget: image, required: false, i18n: duplicate }
+      - { name: imageAlt, label: Opis fotografije (za slabovidne), widget: string, required: false, i18n: true }
+      - { name: featured, label: Preporučeni članak, widget: boolean, default: false, i18n: duplicate }
+      - { name: seoTitle, label: 'SEO naslov (neobavezno)', widget: string, required: false, i18n: true }
+      - { name: draft, label: Nacrt (ne prikazuje se na stranici), widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Tekst članka, widget: markdown, i18n: true }
+
+  - name: courses
+    label: Edukacije
+    label_singular: Edukacija
+    folder: src/content/courses
+    create: true
+    i18n: true
+    slug: '{{fields.slug}}'
+    summary: '{{title}}'
+    fields:
+      - { name: title, label: Naziv, widget: string, i18n: true }
+      - { name: slug, label: URL, widget: string, i18n: true, pattern: ['^[a-z0-9-]+$', 'Samo mala slova, brojke i crtice'] }
+      - { name: summary, label: Kratki opis, widget: text, i18n: true }
+      - name: category
+        label: Tema
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: ChatGPT i AI osnove, value: ai-basics }
+          - { label: AI za poduzetnike, value: business }
+          - { label: Izrada web stranica uz AI, value: web }
+          - { label: Dizajn i digitalni alati, value: design }
+      - name: level
+        label: Razina
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Početnik, value: beginner }
+          - { label: Srednji, value: intermediate }
+          - { label: Napredni, value: advanced }
+      - { name: durationHours, label: Trajanje (sati), widget: number, default: 2, value_type: int, i18n: duplicate }
+      - { name: price, label: 'Cijena u EUR (prazno = "Cijena uskoro")', widget: number, required: false, value_type: float, i18n: duplicate }
+      - { name: popular, label: Prikaži na početnoj (najtraženije), widget: boolean, default: false, i18n: duplicate }
+      - { name: order, label: Redoslijed, widget: number, default: 100, i18n: duplicate }
+      - { name: outcomes, label: Što ćete naučiti, widget: list, i18n: true }
+      - { name: program, label: Program, widget: list, i18n: true }
+      - { name: forWhom, label: Kome je namijenjena, widget: list, i18n: true }
+      - { name: prerequisites, label: Predznanje i što treba, widget: list, i18n: true }
+      - name: sessions
+        label: Termini
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: date, label: Datum, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+          - { name: time, label: 'Vrijeme (npr. 18:00)', widget: string }
+          - { name: note, label: Napomena, widget: string, required: false }
+      - { name: draft, label: Nacrt, widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Opis edukacije, widget: markdown, i18n: true }
+
+  - name: packages
+    label: Paketi
+    label_singular: Paket
+    folder: src/content/packages
+    create: true
+    i18n: true
+    slug: '{{fields.slug}}'
+    fields:
+      - { name: title, label: Naziv, widget: string, i18n: true }
+      - { name: slug, label: URL, widget: string, i18n: true }
+      - { name: summary, label: Kratki opis, widget: text, i18n: true }
+      - { name: audience, label: Kome je namijenjen, widget: text, i18n: true }
+      - { name: goal, label: Cilj paketa, widget: text, i18n: true }
+      - { name: courses, label: 'Edukacije u paketu (ključevi datoteka)', widget: relation, collection: courses, value_field: '{{slug}}', search_fields: [title], display_fields: [title], multiple: true, i18n: duplicate }
+      - { name: price, label: 'Cijena paketa u EUR (prazno = "Cijena uskoro")', widget: number, required: false, value_type: float, i18n: duplicate }
+      - { name: featured, label: Istaknuti paket, widget: boolean, default: false, i18n: duplicate }
+      - { name: order, label: Redoslijed, widget: number, default: 100, i18n: duplicate }
+      - { name: draft, label: Nacrt, widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Opis, widget: markdown, i18n: true }

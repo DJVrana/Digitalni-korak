@@ -1,0 +1,83 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostCover from '@/components/PostCover.astro';
+import PostCard from '@/components/PostCard.astro';
+import Share from '@/components/Share.astro';
+import Icon from '@/components/Icon.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { render } from 'astro:content';
+import { t } from '@/i18n/ui';
+import { r, url, type Lang } from '@/i18n/routes';
+import { alternatesFor, formatDate, getPosts, type Post } from '@/lib/content';
+import { site } from '@/config/site';
+
+interface Props { lang: Lang; post: Post }
+const { lang, post } = Astro.props;
+const s = t(lang);
+const d = post.data;
+const { Content } = await render(post);
+const all = await getPosts(lang);
+const related = [...all.filter((p) => p.key !== post.key && p.data.category === d.category), ...all.filter((p) => p.key !== post.key && p.data.category !== d.category)].slice(0, 3);
+const alternates = await alternatesFor('blog', post.key);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  inLanguage: lang,
+  mainEntityOfPage: canonical,
+  author: { '@type': 'Organization', name: site.name },
+  publisher: { '@type': 'Organization', name: site.name },
+  image: new URL(url(`/og/${lang}/blog/${post.key}.png`), Astro.site).href,
+};
+---
+<Base lang={lang} title={d.seoTitle ?? d.title} description={d.description} active="blog" alternates={alternates} og={`${lang}/blog/${post.key}`} ogType="article" jsonLd={ld}>
+  <article>
+    <header class="p-head">
+      <div class="wrap-narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={r('home', lang)}>{s.nav.home}</a></li>
+            <li><a href={r('blog', lang)}>Blog</a></li>
+            <li><a href={r('blog', lang, `?kategorija=${d.category}`)}>{s.blogCategories[d.category]}</a></li>
+          </ol>
+        </nav>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.description}</p>
+        <p class="meta">
+          <span>{s.blog.published}: <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date, lang)}</time></span>
+          <span><Icon name="clock" size={20} />{s.blog.minRead(post.minutes)}</span>
+        </p>
+      </div>
+    </header>
+    <div class="wrap-narrow cover-wrap"><PostCover post={post} large eager /></div>
+    <div class="wrap-narrow body">
+      <div class="prose"><Content /></div>
+      <div class="foot">
+        <Share lang={lang} url={canonical} title={d.title} />
+        <a class="link-more" href={r('blog', lang)}><Icon name="arrowLeft" size={20} /><span>{s.blog.back}</span></a>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section-tint">
+    <div class="wrap">
+      <h2 class="stepped left">{s.blog.related}</h2>
+      <div class="grid grid-3">{related.map((p) => <PostCard post={p} lang={lang} />)}</div>
+    </div>
+  </section>
+  <div class="section-tint"><CtaBand lang={lang} /></div>
+</Base>
+<style>
+  .p-head { padding-block: clamp(2.5rem, 6vw, 4rem) 2rem; background: linear-gradient(180deg, var(--mist), #fff); }
+  .p-head h1 { font-size: clamp(2.1rem, 4.6vw, 3.1rem); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--muted); font-weight: 700; margin: 1.25rem 0 0; }
+  .meta span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .cover-wrap { margin-bottom: clamp(2rem, 5vw, 3rem); }
+  .body { padding-bottom: var(--section); }
+  .prose { max-width: 68ch; }
+  .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+</style>

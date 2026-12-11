@@ -1,0 +1,122 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import CourseCard from '@/components/CourseCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { copy } from '@/data/copy';
+import { categoryOrder } from '@/data/categories';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, url, type Lang } from '@/i18n/routes';
+import { getCourses, getPackages } from '@/lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].courses;
+const s = t(lang);
+const courses = await getCourses(lang);
+const packages = await getPackages(lang);
+const levels = ['beginner', 'intermediate', 'advanced'] as const;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: courses.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(url(`${lang === 'hr' ? '/edukacije/' : '/en/courses/'}${x.data.slug}/`), Astro.site).href, name: x.data.title })),
+};
+---
+<Base lang={lang} title={c.title} description={c.description} active="courses" alternates={routeAlternates('courses')} og={`${lang}/courses`} jsonLd={ld}>
+  <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
+
+  <section class="section catalog" data-catalog>
+    <div class="wrap">
+      <div class="filters card" role="group" aria-label={lang === 'hr' ? 'Filtriranje edukacija' : 'Filter courses'}>
+        <fieldset>
+          <legend>{s.filters.category}</legend>
+          <div class="chips">
+            <button type="button" class="chip" data-filter="tema" data-value="" aria-pressed="true">{s.filters.all}</button>
+            {categoryOrder.map((cat) => <button type="button" class="chip" data-filter="tema" data-value={cat} aria-pressed="false">{s.categories[cat]}</button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{s.filters.level}</legend>
+          <div class="chips">
+            <button type="button" class="chip" data-filter="razina" data-value="" aria-pressed="true">{s.filters.all}</button>
+            {levels.map((lv) => <button type="button" class="chip" data-filter="razina" data-value={lv} aria-pressed="false">{s.levels[lv]}</button>)}
+          </div>
+        </fieldset>
+      </div>
+
+      <p class="count" aria-live="polite" data-count data-tpl={JSON.stringify(Object.fromEntries(Array.from({ length: courses.length + 1 }, (_, n) => [n, s.filters.results(n)])))}>{s.filters.results(courses.length)}</p>
+
+      <div class="grid grid-3" data-list>
+        {courses.map((course) => <CourseCard course={course} lang={lang} headingLevel="h2" />)}
+      </div>
+      <div class="empty" data-empty hidden>
+        <p>{s.filters.empty}</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-reset>{s.filters.reset}</button>
+      </div>
+
+      <aside class="pk-hint">
+        <Icon name="layers" size={32} />
+        <p>{copy[lang].home.packagesSub}</p>
+        <a class="btn btn-soft btn-sm" href={r('packages', lang)}>{s.nav.packages}</a>
+      </aside>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalog]')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('[data-list] > article')];
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const tpl: Record<string, string> = JSON.parse(count.dataset.tpl!);
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const state: Record<string, string> = { tema: '', razina: '' };
+  const params = new URLSearchParams(location.search);
+  state.tema = params.get('tema') ?? '';
+  state.razina = params.get('razina') ?? '';
+
+  function apply(push = false) {
+    let n = 0;
+    for (const card of cards) {
+      const ok = (!state.tema || card.dataset.category === state.tema) && (!state.razina || card.dataset.level === state.razina);
+      card.hidden = !ok;
+      if (ok) n++;
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(state[b.dataset.filter!] === b.dataset.value)));
+    count.textContent = tpl[n];
+    empty.hidden = n > 0;
+    if (push) {
+      const p = new URLSearchParams();
+      if (state.tema) p.set('tema', state.tema);
+      if (state.razina) p.set('razina', state.razina);
+      history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    }
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) =>
+    b.addEventListener('click', () => { state[b.dataset.filter!] = b.dataset.value!; apply(true); }),
+  );
+  root.querySelector('[data-reset]')!.addEventListener('click', () => { state.tema = ''; state.razina = ''; apply(true); });
+  apply();
+</script>
+
+<style>
+  .catalog { padding-top: clamp(2rem, 5vw, 3rem); }
+  .filters { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1rem 2rem; padding: 1.35rem 1.5rem; margin-bottom: 1.25rem; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-family: var(--font-head); font-weight: 800; color: var(--ink); margin-bottom: 0.6rem; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 2px solid var(--line); background: #fff;
+    font: 700 1rem var(--font-body); color: var(--ink-2); cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip:hover { border-color: #9fbbe2; }
+  .chip[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .count { font-weight: 700; color: var(--muted); margin: 0 0 1.25rem; }
+  .empty { text-align: center; padding: 2.5rem 1rem; background: var(--mist); border-radius: var(--r-card); }
+  .pk-hint { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 3rem; padding: 1.4rem 1.6rem; background: var(--sky); border-radius: 20px; color: var(--blue); }
+  .pk-hint p { margin: 0; flex: 1; min-width: 240px; color: var(--ink); }
+  @media (max-width: 900px) { .filters { grid-template-columns: 1fr; } }
+</style>

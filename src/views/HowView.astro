@@ -1,0 +1,65 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Steps from '@/components/Steps.astro';
+import Icon from '@/components/Icon.astro';
+import Faq from '@/components/Faq.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { copy } from '@/data/copy';
+import { faq } from '@/data/faq';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].how;
+const s = t(lang);
+---
+<Base lang={lang} title={c.title} description={c.description} active="how" alternates={routeAlternates('how')} og={`${lang}/how`}>
+  <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
+  <section class="section">
+    <div class="wrap">
+      <h2 class="visually-hidden">{lang === 'hr' ? 'Tri koraka' : 'Three steps'}</h2>
+      <Steps steps={c.steps as any} />
+      <div class="btn-row center">
+        <a class="btn btn-primary" href={r('courses', lang)}><Icon name="cap" size={22} />{copy[lang].home.ctaCourses}</a>
+        <a class="btn btn-ghost" href={r('enrol', lang)}><Icon name="calendar" size={22} />{copy[lang].home.ctaReserve}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section section-tint">
+    <div class="wrap h-grid">
+      <div>
+        <h2 class="stepped left">{c.notesTitle}</h2>
+        <ul class="notes">
+          {c.notes.map(([icon, text]) => <li><span class="ico"><Icon name={icon as any} size={24} /></span>{text}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="stepped left">{c.dayTitle}</h2>
+        <ol class="timeline">
+          {c.day.map(([when, what]) => <li><h3>{when}</h3><p>{what}</p></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap-narrow">
+      <h2 class="stepped left">{copy[lang].faq.title}</h2>
+      <Faq items={faq[lang]} />
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+<style>
+  .center { justify-content: center; margin-top: 3rem; }
+  .h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+  .notes li { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; font-weight: 700; color: var(--ink); }
+  .ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sky); color: var(--blue); }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 1.75rem; border-left: 3px solid var(--sky-2); display: grid; gap: 1.5rem; }
+  .timeline li { position: relative; }
+  .timeline li::before { content: ''; position: absolute; left: calc(-1.75rem - 9px); top: 0.35rem; width: 15px; height: 15px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px var(--mist); }
+  .timeline h3 { font-size: 1.15rem; margin: 0 0 0.2rem; }
+  .timeline p { margin: 0; color: var(--muted); }
+  @media (max-width: 900px) { .h-grid { grid-template-columns: 1fr; } }
+</style>

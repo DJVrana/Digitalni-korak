@@ -1,0 +1,38 @@
+---
+import PostCover from './PostCover.astro';
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { itemUrl, type Lang } from '@/i18n/routes';
+import { formatDate, type Post } from '@/lib/content';
+interface Props { post: Post; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { post, lang, headingLevel = 'h3' } = Astro.props;
+const s = t(lang);
+const d = post.data;
+const href = itemUrl('blog', lang, d.slug);
+const H = headingLevel;
+const search = `${d.title} ${d.description} ${s.blogCategories[d.category]}`.toLowerCase();
+---
+<article class="post card" data-category={d.category} data-search={search}>
+  <a href={href} tabindex="-1" aria-hidden="true" class="cover-link"><PostCover post={post} /></a>
+  <div class="body">
+    <span class="tag">{s.blogCategories[d.category]}</span>
+    <H class="title"><a href={href}>{d.title}</a></H>
+    <p class="desc">{d.description}</p>
+    <p class="meta">
+      <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date, lang)}</time>
+      <span><Icon name="clock" size={18} />{s.blog.minRead(post.minutes)}</span>
+    </p>
+    <a class="link-more" href={href} aria-label={`${s.blog.readMore}: ${d.title}`}><span>{s.blog.readMore}</span></a>
+  </div>
+</article>
+<style>
+  .post { display: flex; flex-direction: column; padding: 0.75rem; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .post:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); } }
+  .body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1rem 0.75rem 0.5rem; flex: 1; }
+  .title { font-size: 1.3rem; margin: 0; }
+  .title a { color: var(--ink); text-decoration: none; }
+  .title a:hover { color: var(--blue); }
+  .desc { color: var(--muted); margin: 0; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0; font-size: 0.98rem; color: var(--muted); }
+  .meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+</style>

@@ -1,0 +1,91 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { copy } from '@/data/copy';
+import { t } from '@/i18n/ui';
+import { r, routeAlternates, type Lang } from '@/i18n/routes';
+import { site, isLaunch } from '@/config/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].privacy;
+const s = t(lang);
+const ph = s.placeholder;
+const name = site.legal.entityName;
+const oib = site.legal.oib;
+const addr = site.legal.address;
+const updated = '11. 12. 2026.';
+---
+<Base lang={lang} title={c.title} description={c.description} alternates={routeAlternates('privacy')} og={`${lang}/default`}>
+  <PageHero title={c.title} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
+  <section class="section">
+    <div class="wrap-narrow">
+      {!isLaunch && (
+        <p class="draft">{lang === 'hr'
+          ? 'Nacrt: tekst je potrebno pravno provjeriti i dopuniti podacima voditelja obrade prije objave stranice.'
+          : 'Draft: this text needs a legal review and the data controller’s details before the site goes live.'}</p>
+      )}
+      {lang === 'hr' ? (
+        <div class="prose">
+          <p>Zadnje ažuriranje: {updated}</p>
+          <h2>1. Voditelj obrade</h2>
+          <p>Voditelj obrade osobnih podataka je {name ?? <span class="ph">{ph}</span>}, OIB {oib ?? <span class="ph">{ph}</span>}, {addr ?? <span class="ph">{ph}</span>} (u daljnjem tekstu: Digitalni korak). Za sva pitanja o zaštiti podataka pišite na <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <h2>2. Koje podatke prikupljamo</h2>
+          <ul>
+            <li><strong>Prijava na edukaciju ili paket:</strong> ime i prezime, e-mail adresa, broj telefona, odabrana edukacija ili paket i željeni termin.</li>
+            <li><strong>Kontakt obrazac:</strong> ime i prezime, e-mail adresa, broj telefona (neobavezno), tema i sadržaj poruke.</li>
+          </ul>
+          <p>Ne prikupljamo posebne kategorije osobnih podataka. Molimo vas da ih ne upisujete u poruke.</p>
+          <h2>3. Svrha i pravna osnova</h2>
+          <ul>
+            <li>Obrada prijave, potvrda termina, slanje uputa i poveznice za edukaciju: poduzimanje radnji na vaš zahtjev prije sklapanja ugovora i izvršenje ugovora (čl. 6. st. 1. t. (b) Opće uredbe o zaštiti podataka).</li>
+            <li>Odgovor na vašu poruku: vaša privola (čl. 6. st. 1. t. (a)), koju možete povući u bilo kojem trenutku.</li>
+            <li>Izdavanje računa i čuvanje računovodstvene dokumentacije: zakonska obveza (čl. 6. st. 1. t. (c)).</li>
+          </ul>
+          <h2>4. Koliko dugo čuvamo podatke</h2>
+          <p>Podatke iz prijava i poruka čuvamo onoliko koliko je potrebno za svrhu zbog koje su prikupljeni, a najdulje <span class="ph">{ph}</span>, osim ako zakon propisuje dulji rok (npr. za račune).</p>
+          <h2>5. Primatelji podataka</h2>
+          <p>Vaše podatke ne prodajemo i ne dijelimo s trećima radi marketinga. Podatke mogu obrađivati pružatelji usluga koje koristimo za rad stranice i organizaciju edukacija (hosting, obrada obrazaca, e-pošta, videopozivi: {site.meetingPlatform}), isključivo prema našim uputama. Popis izvršitelja obrade: <span class="ph">{ph}</span>.</p>
+          <h2>6. Kolačići i pohrana u pregledniku</h2>
+          <p>Stranica ne koristi kolačiće za praćenje ni oglašavanje. Fontovi se učitavaju s našeg poslužitelja. U pregledniku pamtimo samo odabrani jezik stranice (lokalna pohrana), što nije osobni podatak i možete ga obrisati u postavkama preglednika.</p>
+          <h2>7. Vaša prava</h2>
+          <p>Imate pravo na pristup podacima, ispravak, brisanje, ograničenje obrade, prenosivost podataka i prigovor, kao i pravo povući privolu bez utjecaja na zakonitost obrade prije povlačenja. Zahtjev pošaljite na <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <p>Ako smatrate da obrada nije zakonita, možete podnijeti prigovor Agenciji za zaštitu osobnih podataka (AZOP), <a href="https://azop.hr" rel="noopener">azop.hr</a>.</p>
+          <h2>8. Izmjene</h2>
+          <p>Ovu politiku možemo povremeno ažurirati. Datum zadnje izmjene naveden je na vrhu stranice.</p>
+        </div>
+      ) : (
+        <div class="prose">
+          <p>Last updated: 11 December 2026</p>
+          <h2>1. Data controller</h2>
+          <p>The controller of your personal data is {name ?? <span class="ph">{ph}</span>}, OIB {oib ?? <span class="ph">{ph}</span>}, {addr ?? <span class="ph">{ph}</span>} ("Digitalni korak"). For any data protection questions, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <h2>2. What data we collect</h2>
+          <ul>
+            <li><strong>Course or package registration:</strong> full name, email address, phone number, chosen course or package and preferred date.</li>
+            <li><strong>Contact form:</strong> full name, email address, phone number (optional), topic and message.</li>
+          </ul>
+          <p>We do not collect special categories of personal data. Please do not include them in your messages.</p>
+          <h2>3. Purpose and legal basis</h2>
+          <ul>
+            <li>Processing your registration, confirming the date, sending instructions and the joining link: steps taken at your request before entering into a contract, and performance of the contract (Art. 6(1)(b) GDPR).</li>
+            <li>Replying to your message: your consent (Art. 6(1)(a)), which you may withdraw at any time.</li>
+            <li>Issuing invoices and keeping accounting records: legal obligation (Art. 6(1)(c)).</li>
+          </ul>
+          <h2>4. How long we keep data</h2>
+          <p>We keep registration and message data for as long as needed for the purpose it was collected for, and no longer than <span class="ph">{ph}</span>, unless the law requires a longer period (e.g. for invoices).</p>
+          <h2>5. Recipients</h2>
+          <p>We do not sell your data or share it with third parties for marketing. Service providers we use to run the site and organise courses (hosting, form processing, email, video calls: {site.meetingPlatform}) may process data strictly on our instructions. List of processors: <span class="ph">{ph}</span>.</p>
+          <h2>6. Cookies and browser storage</h2>
+          <p>This site does not use tracking or advertising cookies. Fonts are served from our own server. The only thing stored in your browser is your chosen site language (local storage), which is not personal data and can be cleared in your browser settings.</p>
+          <h2>7. Your rights</h2>
+          <p>You have the right to access, rectify and erase your data, to restrict processing, to data portability and to object, as well as to withdraw consent without affecting the lawfulness of processing before withdrawal. Send requests to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+          <p>If you believe the processing is unlawful, you can lodge a complaint with the Croatian Personal Data Protection Agency (AZOP), <a href="https://azop.hr" rel="noopener">azop.hr</a>.</p>
+          <h2>8. Changes</h2>
+          <p>We may update this policy from time to time. The date of the last change is shown at the top of the page.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .draft { padding: 1rem 1.2rem; background: var(--warn-bg); color: var(--warn); font-weight: 700; border-radius: 12px; margin-bottom: 2rem; }
+</style>

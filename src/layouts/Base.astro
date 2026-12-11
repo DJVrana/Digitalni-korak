@@ -1,0 +1,103 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { t } from '@/i18n/ui';
+import { url, type Lang, type RouteKey, type Alternates } from '@/i18n/routes';
+import { site, isLaunch, launchChecklist } from '@/config/site';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  active?: RouteKey;
+  alternates: Alternates;
+  /** ključ OG slike, npr. 'hr/home' ili 'hr/blog/slug' – vidi src/pages/og/[...key].png.ts */
+  og?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
+}
+
+const { lang, title, description, active, alternates, og = `${lang}/default`, ogType = 'website', jsonLd, noindex = false } = Astro.props;
+
+if (isLaunch) {
+  const missing = launchChecklist.filter(([, v]) => v === null || v === undefined || v === '').map(([k]) => k);
+  if (missing.length) throw new Error(`Launch build zaustavljen – nedostaju podaci u src/config/site.ts: ${missing.join(', ')}`);
+}
+
+const staging = process.env.STAGING === '1';
+const s = t(lang);
+const fullTitle = title.includes('Digitalni korak') ? title : `${title} | Digitalni korak`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const ogImage = abs(url(`/og/${og}.png`));
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: site.name,
+  url: site.url,
+  email: site.email,
+  slogan: s.slogan,
+  ...(site.legal.address ? { address: site.legal.address } : {}),
+};
+const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang={lang === 'hr' ? 'hr' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {(noindex || staging) && <meta name="robots" content="noindex, nofollow" />}
+    {alternates.hr && <link rel="alternate" hreflang="hr" href={abs(alternates.hr)} />}
+    {alternates.en && <link rel="alternate" hreflang="en" href={abs(alternates.en)} />}
+    {alternates.hr && <link rel="alternate" hreflang="x-default" href={abs(alternates.hr)} />}
+    <meta name="theme-color" content="#0c2550" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/site.webmanifest')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <meta property="og:site_name" content="Digitalni korak" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'hr' ? 'hr_HR' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{s.skip}</a>
+    {staging && <div class="staging-bar" role="note">{lang === 'hr' ? 'Testna verzija – podaci označeni žutom bojom upisuju se prije objave.' : 'Test version – details highlighted in yellow will be added before launch.'}</div>}
+    <Header lang={lang} active={active} alternates={alternates} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+    <style is:global>
+      main:focus { outline: none; }
+      .staging-bar { background: var(--warn-bg); color: var(--warn); text-align: center; font-size: .95rem; font-weight: 700; padding: .45rem 1rem; }
+    </style>
+  </body>
+</html>

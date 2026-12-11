@@ -1,0 +1,136 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import StepsArt from '@/components/StepsArt.astro';
+import EnrolForm from '@/components/EnrolForm.astro';
+import { render } from 'astro:content';
+import { t } from '@/i18n/ui';
+import { r, itemUrl, type Lang } from '@/i18n/routes';
+import { categoryIcon } from '@/data/categories';
+import { alternatesFor, formatPrice, getCourses, getPackages, type Pkg, type Course } from '@/lib/content';
+
+interface Props { lang: Lang; pkg: Pkg }
+const { lang, pkg } = Astro.props;
+const s = t(lang);
+const d = pkg.data;
+const { Content } = await render(pkg);
+const courses = await getCourses(lang);
+const packages = await getPackages(lang);
+const included = d.courses.map((k) => courses.find((c) => c.key === k)).filter(Boolean) as Course[];
+const hours = included.reduce((n, c) => n + c.data.durationHours, 0);
+const others = packages.filter((p) => p.key !== pkg.key);
+const alternates = await alternatesFor('packages', pkg.key);
+---
+<Base lang={lang} title={d.seoTitle ?? `${d.title} – ${s.nav.packages}`} description={d.seoDescription ?? `${d.summary} ${d.goal}`} active="packages" alternates={alternates} og={`${lang}/packages/${pkg.key}`}>
+  <section class="page-hero">
+    <div class="wrap p-hero">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={r('home', lang)}>{s.nav.home}</a></li>
+            <li><a href={r('packages', lang)}>{s.nav.packages}</a></li>
+            <li><span aria-current="page">{d.title}</span></li>
+          </ol>
+        </nav>
+        {d.featured && <p class="tag"><Icon name="layers" size={18} />{s.pkg.widest}</p>}
+        <h1>{d.title}</h1>
+        <p class="lead">{d.summary}</p>
+        <ul class="facts">
+          <li><Icon name="cap" size={22} />{s.pkg.count(included.length)}</li>
+          <li><Icon name="clock" size={22} />{s.pkg.total(hours)}</li>
+          <li><Icon name="video" size={22} />{s.course.online}</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#prijava"><Icon name="calendar" size={22} />{s.pkg.enrol}</a>
+          <span class:list={['price', { pending: d.price === null }]}>{formatPrice(d.price, lang, s.course.pricePending)}</span>
+        </div>
+      </div>
+      <div class="art"><StepsArt count={included.length} /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap p-grid">
+      <div>
+        <h2 class="stepped left">{s.pkg.goal}</h2>
+        <p class="goal">{d.goal}</p>
+        <div class="prose"><Content /></div>
+        <div class="audience">
+          <h3><Icon name="users" size={26} />{s.course.forWhom}</h3>
+          <p>{d.audience}</p>
+        </div>
+        <p class="value"><Icon name="checkCircle" size={24} />{s.pkg.value}</p>
+      </div>
+      <div>
+        <h2 class="stepped left">{s.pkg.includes}</h2>
+        <ol class="path">
+          {included.map((c, i) => (
+            <li>
+              <span class="num">{i + 1}</span>
+              <div class="pc card">
+                <span class="pc-ico"><Icon name={categoryIcon[c.data.category]} size={24} /></span>
+                <div>
+                  <h3><a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a></h3>
+                  <p>{c.data.summary}</p>
+                  <p class="pc-meta">{s.course.duration(c.data.durationHours)}, {s.levels[c.data.level].toLowerCase()}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="prijava">
+    <div class="wrap-narrow">
+      <h2 class="stepped left">{s.pkg.enrol}: {d.title}</h2>
+      <div class="form-card card">
+        <EnrolForm lang={lang} courses={courses} packages={packages} preselect={`p:${pkg.key}`} id="p-enrol" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap others">
+      <h2 class="stepped left">{lang === 'hr' ? 'Ostali paketi' : 'Other packages'}</h2>
+      <ul>
+        {others.map((p) => <li><a class="btn btn-soft" href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></li>)}
+        <li><a class="btn btn-ghost" href={r('packages', lang)}>{lang === 'hr' ? 'Usporedi pakete' : 'Compare packages'}</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .p-hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; }
+  .p-hero h1 { max-width: 16ch; }
+  .tag { margin-bottom: 1rem; }
+  .art { padding: 2rem; background: #fff; border-radius: var(--r-panel); box-shadow: var(--shadow-card); }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; list-style: none; padding: 0; margin: 1.5rem 0; font-weight: 700; color: var(--ink); }
+  .facts li { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .facts :global(svg) { color: var(--accent); }
+  .btn-row { align-items: center; }
+  .price { font: 800 1.6rem var(--font-head); color: var(--ink); }
+  .price.pending { font-size: 1.05rem; color: var(--warn); background: var(--warn-bg); padding: 0.35rem 0.75rem; border-radius: 8px; }
+  .p-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .goal { font-size: 1.3rem; color: var(--ink); font-weight: 700; line-height: 1.5; }
+  .audience { margin-top: 2rem; padding: 1.4rem 1.5rem; background: var(--mist); border-radius: var(--r-card); }
+  .audience h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; }
+  .audience h3 :global(svg) { color: var(--blue); }
+  .audience p { margin: 0; }
+  .value { display: flex; gap: 0.6rem; align-items: center; font-weight: 700; color: var(--ok); margin-top: 1.5rem; }
+  .path { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; position: relative; }
+  .path li { display: grid; grid-template-columns: 44px 1fr; gap: 0.9rem; align-items: start; position: relative; }
+  .path li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 46px; bottom: -14px; width: 2px; background: var(--sky-2); }
+  .num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blue); color: #fff; font: 800 1.1rem var(--font-head); position: relative; z-index: 1; }
+  .pc { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; }
+  .pc-ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--sky); color: var(--blue); }
+  .pc h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+  .pc h3 a { color: var(--ink); text-decoration: none; }
+  .pc h3 a:hover { color: var(--blue); text-decoration: underline; }
+  .pc p { margin: 0; color: var(--muted); font-size: 1.02rem; }
+  .pc .pc-meta { margin-top: 0.4rem; font-weight: 700; color: var(--ink-2); }
+  .form-card { padding: clamp(1.25rem, 4vw, 2.25rem); }
+  .others ul { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; padding: 0; margin: 0; }
+  @media (max-width: 900px) { .p-hero, .p-grid { grid-template-columns: 1fr; } .art { max-width: 420px; } }
+</style>

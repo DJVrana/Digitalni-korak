@@ -1,0 +1,106 @@
+---
+import '@/styles/forms.css';
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, type Lang } from '@/i18n/routes';
+import { forms } from '@/config/site';
+import type { Course, Pkg } from '@/lib/content';
+
+interface Props { lang: Lang; courses: Course[]; packages: Pkg[]; preselect?: string; id?: string }
+const { lang, courses, packages, preselect, id = 'enrol' } = Astro.props;
+const s = t(lang).form;
+const fmt = new Intl.DateTimeFormat(lang === 'hr' ? 'hr-HR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const sessionsOf = (c: Course) => c.data.sessions.map((x) => ({ v: `${x.date.toISOString().slice(0, 10)}T${x.time}`, l: `${fmt.format(x.date)}, ${x.time}${x.note ? ` – ${x.note}` : ''}` }));
+const msgs = { ...s };
+const sid = `${id}-ok`;
+---
+<form class="form" novalidate data-form data-kind="enrollment" data-provider={forms.provider} data-endpoint={forms.endpoint ?? ''} data-success={sid} data-msgs={JSON.stringify(msgs)} data-preselect={preselect ?? ''}>
+  <div class="form-alert" data-error-summary tabindex="-1" hidden role="alert">{s.errorsTitle}</div>
+
+  <div class="field">
+    <label for={`${id}-choice`}>{s.choice}</label>
+    <select id={`${id}-choice`} name="choice" required aria-describedby={`${id}-choice-err`}>
+      <option value="">{s.choosePlaceholder}</option>
+      <optgroup label={s.groupPackages}>
+        {packages.map((p) => <option value={`p:${p.key}`} selected={preselect === `p:${p.key}`}>{p.data.title}</option>)}
+      </optgroup>
+      <optgroup label={s.groupCourses}>
+        {courses.map((c) => (
+          <option value={`e:${c.key}`} selected={preselect === `e:${c.key}`} data-sessions={JSON.stringify(sessionsOf(c))}>{c.data.title}</option>
+        ))}
+      </optgroup>
+    </select>
+    <p class="err" id={`${id}-choice-err`} data-error-for="choice" hidden></p>
+  </div>
+
+  <div class="field">
+    <label for={`${id}-session`}>{s.session}</label>
+    <select id={`${id}-session`} name="session" data-session>
+      <option value="first-available">{s.firstFree}</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for={`${id}-name`}>{s.name}</label>
+      <input id={`${id}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${id}-name-err`} />
+      <p class="err" id={`${id}-name-err`} data-error-for="name" hidden></p>
+    </div>
+    <div class="field">
+      <label for={`${id}-phone`}>{s.phone}</label>
+      <input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby={`${id}-phone-err`} />
+      <p class="err" id={`${id}-phone-err`} data-error-for="phone" hidden></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for={`${id}-email`}>{s.email}</label>
+    <input id={`${id}-email`} name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby={`${id}-email-err`} />
+    <p class="err" id={`${id}-email-err`} data-error-for="email" hidden></p>
+  </div>
+
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+  <div class="check">
+    <input id={`${id}-consent`} name="consent" type="checkbox" required aria-describedby={`${id}-consent-err`} />
+    <label for={`${id}-consent`}>
+      {s.consent.split(lang === 'hr' ? 'Politiku privatnosti' : 'Privacy Policy')[0]}<a href={r('privacy', lang)} target="_blank">{s.privacyLink}</a>{s.consent.split(lang === 'hr' ? 'Politiku privatnosti' : 'Privacy Policy')[1]}
+    </label>
+    <p class="err" id={`${id}-consent-err`} data-error-for="consent" hidden></p>
+  </div>
+
+  <div class="form-alert" data-send-error tabindex="-1" hidden role="alert">{s.errSend} <a href="mailto:info@digitalnikorak.hr">info@digitalnikorak.hr</a>.</div>
+
+  <button class="btn btn-primary btn-block" type="submit"><Icon name="calendar" size={22} />{s.submitEnrol}</button>
+</form>
+
+<div class="form-success" id={sid} tabindex="-1" hidden role="status">
+  <div class="ok-ico"><Icon name="check" size={30} /></div>
+  <h3>{s.okEnrolTitle}</h3>
+  <p>{s.okEnrolText}</p>
+  <h4>{s.summary}</h4>
+  <dl data-summary></dl>
+  {forms.provider === 'none' && <p class="test">{s.testNotice}</p>}
+  <button type="button" class="btn btn-ghost btn-sm" data-again>{s.another}</button>
+</div>
+
+<script>
+  import { initForm } from '@/lib/forms-client';
+  document.querySelectorAll<HTMLFormElement>('form[data-kind="enrollment"]').forEach((form) => {
+    const choice = form.querySelector<HTMLSelectElement>('select[name="choice"]')!;
+    const session = form.querySelector<HTMLSelectElement>('[data-session]')!;
+    const first = session.options[0].cloneNode(true) as HTMLOptionElement;
+    const fill = () => {
+      const opt = choice.selectedOptions[0];
+      const list: Array<{ v: string; l: string }> = opt?.dataset.sessions ? JSON.parse(opt.dataset.sessions) : [];
+      session.replaceChildren(first.cloneNode(true), ...list.map((x) => new Option(x.l, x.v)));
+    };
+    if (!form.dataset.preselect) {
+      const q = new URLSearchParams(location.search).get('izbor');
+      if (q && [...choice.options].some((o) => o.value === q)) choice.value = q;
+    }
+    choice.addEventListener('change', fill);
+    fill();
+    initForm(form);
+  });
+</script>

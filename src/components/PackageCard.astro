@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import StepsArt from './StepsArt.astro';
+import { t } from '@/i18n/ui';
+import { itemUrl, r, type Lang } from '@/i18n/routes';
+import { formatPrice, type Pkg, type Course } from '@/lib/content';
+
+interface Props { pkg: Pkg; courses: Course[]; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { pkg, courses, lang, headingLevel = 'h3' } = Astro.props;
+const s = t(lang);
+const d = pkg.data;
+const included = d.courses.map((k) => courses.find((c) => c.key === k)).filter(Boolean) as Course[];
+const hours = included.reduce((n, c) => n + c.data.durationHours, 0);
+const href = itemUrl('packages', lang, d.slug);
+const H = headingLevel;
+---
+<article class:list={['pkg', { featured: d.featured }]}>
+  {d.featured && <p class="ribbon"><Icon name="layers" size={18} />{s.pkg.widest}</p>}
+  <div class="art"><StepsArt count={included.length} featured={d.featured} /></div>
+  <div class="body">
+    <H class="title"><a href={href}>{d.title}</a></H>
+    <p class="summary">{d.summary}</p>
+    <p class="facts"><span>{s.pkg.count(included.length)}</span><span aria-hidden="true">/</span><span>{s.pkg.total(hours)}</span></p>
+    <p class="inc">{s.pkg.includes}</p>
+    <ol class="list">
+      {included.map((c) => (
+        <li><a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a></li>
+      ))}
+    </ol>
+    <p class:list={['price', { pending: d.price === null }]}>{formatPrice(d.price, lang, s.course.pricePending)}</p>
+    <div class="actions">
+      <a class:list={['btn', 'btn-sm', d.featured ? 'btn-light' : 'btn-ghost']} href={href}>{s.pkg.view}</a>
+      <a class:list={['btn', 'btn-sm', d.featured ? 'btn-outline-light' : 'btn-primary']} href={r('enrol', lang, `?izbor=p:${pkg.key}`)} aria-label={`${s.course.enrol}: ${d.title}`}>{s.course.enrol}</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pkg {
+    position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line);
+    border-radius: var(--r-panel); overflow: hidden; box-shadow: var(--shadow-card);
+  }
+  .art { padding: 1.75rem 1.75rem 0; background: linear-gradient(180deg, var(--sky), #fff); }
+  .body { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 1.75rem 1.75rem; }
+  .title { font-size: 1.55rem; margin-bottom: 0.4rem; }
+  .title a { color: inherit; text-decoration: none; }
+  .summary { color: var(--muted); }
+  .facts { display: flex; gap: 0.5rem; font-weight: 700; color: var(--ink-2); margin-bottom: 1rem; }
+  .facts span[aria-hidden] { color: #9aabc7; }
+  .inc { font: 700 1rem var(--font-head); margin: 0 0 0.4rem; color: var(--ink); }
+  .list { margin: 0 0 1.25rem; padding-left: 1.3rem; flex: 1; }
+  .list li { padding-left: 0.2rem; }
+  .list li + li { margin-top: 0.3rem; }
+  .list li::marker { color: var(--accent); font-weight: 800; font-family: var(--font-head); }
+  .list a { color: var(--text); text-decoration: none; }
+  .list a:hover { color: var(--blue); text-decoration: underline; }
+  .price { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; color: var(--ink); margin-bottom: 1rem; }
+  .price.pending { font-size: 1.1rem; color: var(--warn); background: var(--warn-bg); align-self: flex-start; padding: 0.2rem 0.7rem; border-radius: 8px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .actions .btn { flex: 1 1 auto; white-space: nowrap; }
+
+  .featured { background: var(--ink); border-color: var(--ink); color: #dbe7f8; box-shadow: var(--shadow-pop); }
+  .featured .art { background: linear-gradient(180deg, var(--ink-2), var(--ink)); }
+  .featured .title, .featured .inc, .featured .price { color: #fff; }
+  .featured .summary { color: #c4d4ee; }
+  .featured .facts { color: #fff; }
+  .featured .list a { color: #e6eefb; }
+  .featured .list li::marker { color: #8cbcff; }
+  .featured .price.pending { color: #ffe6a8; background: rgb(255 214 120 / 0.14); }
+  .ribbon {
+    position: absolute; top: 1rem; right: 1rem; margin: 0; display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.3rem 0.75rem; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 0.92rem;
+  }
+  
+</style>

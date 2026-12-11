@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { itemUrl, r, type Lang } from '@/i18n/routes';
+import { categoryIcon } from '@/data/categories';
+import { formatPrice, type Course } from '@/lib/content';
+
+interface Props { course: Course; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { course, lang, headingLevel = 'h3' } = Astro.props;
+const s = t(lang);
+const d = course.data;
+const href = itemUrl('courses', lang, d.slug);
+const H = headingLevel;
+---
+<article class="course card" data-category={d.category} data-level={d.level}>
+  <div class="head">
+    <span class="ico"><Icon name={categoryIcon[d.category]} size={28} /></span>
+    <span class:list={['level', `lv-${d.level}`]}>
+      <Icon name="signal" size={18} />{s.levels[d.level]}
+    </span>
+  </div>
+  <H class="title"><a href={href}>{d.title}</a></H>
+  <p class="summary">{d.summary}</p>
+  <ul class="meta">
+    <li><Icon name="clock" size={20} />{s.course.duration(d.durationHours)}</li>
+    <li><Icon name="video" size={20} />{s.course.online}</li>
+    <li class:list={{ pending: d.price === null }}>{formatPrice(d.price, lang, s.course.pricePending)}</li>
+  </ul>
+  <div class="actions">
+    <a class="link-more" href={href} aria-label={`${s.course.details}: ${d.title}`}><span>{s.course.details}</span></a>
+    <a class="btn btn-primary btn-sm" href={r('enrol', lang, `?izbor=e:${course.key}`)} aria-label={`${s.course.enrol}: ${d.title}`}>{s.course.enrol}</a>
+  </div>
+</article>
+
+<style>
+  .course {
+    position: relative; display: flex; flex-direction: column; gap: 0.85rem; padding: 1.5rem 1.5rem 1.35rem;
+    transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .course:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); border-color: var(--sky-2); }
+  }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--sky); color: var(--blue); }
+  .level { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.95rem; color: var(--muted); }
+  .lv-beginner :global(svg) { color: #1b7348; }
+  .lv-intermediate :global(svg) { color: var(--accent); }
+  .lv-advanced :global(svg) { color: #7a3fb0; }
+  .title { font-size: 1.35rem; margin: 0.15rem 0 0; }
+  .title a { color: var(--ink); text-decoration: none; }
+  .title a:hover { color: var(--blue); }
+  .summary { color: var(--muted); margin: 0; flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.45rem 1.1rem; list-style: none; margin: 0.2rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid var(--line); font-weight: 700; color: var(--ink-2); font-size: 1rem; }
+  .meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .meta :global(svg) { color: var(--accent); }
+  .meta li:last-child { margin-left: auto; }
+  .meta .pending { color: var(--warn); background: var(--warn-bg); padding: 0 .55rem; border-radius: 6px; }
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+</style>

@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { t } from '@/i18n/ui';
+import { r, type Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).cta;
+---
+<section class="cta-band">
+  <div class="wrap">
+    <div class="inner" data-reveal>
+      <svg class="deco" viewBox="0 0 320 200" aria-hidden="true"><path d="M10 190h90v-60h90v-60h90V10" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <div class="txt">
+        <h2>{s.title.replace(/\.$/, '')}<span class="punct">.</span></h2>
+        <p>{s.text}</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-light" href={r('courses', lang)}><Icon name="cap" size={22} />{s.primary}</a>
+        <a class="btn btn-outline-light" href={r('contact', lang)}><Icon name="mail" size={22} />{s.secondary}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-band { padding-block: 0 var(--section); }
+  .inner {
+    position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1.5rem 3rem;
+    padding: clamp(2rem, 5vw, 3.5rem); border-radius: var(--r-panel); background: var(--blue); color: #e3edfc;
+  }
+  .deco { position: absolute; right: -20px; bottom: -30px; width: 340px; color: #fff; opacity: 0.08; pointer-events: none; }
+  .txt { position: relative; max-width: 560px; }
+  h2 { color: #fff; margin-bottom: 0.4rem; }
+  p { margin: 0; font-size: 1.2rem; }
+  .btn-row { position: relative; }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } }
+</style>

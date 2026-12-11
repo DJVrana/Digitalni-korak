@@ -1,0 +1,182 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import EnrolForm from '@/components/EnrolForm.astro';
+import CourseCard from '@/components/CourseCard.astro';
+import { render } from 'astro:content';
+import { t } from '@/i18n/ui';
+import { r, itemUrl, type Lang } from '@/i18n/routes';
+import { categoryIcon } from '@/data/categories';
+import { alternatesFor, formatPrice, getCourses, getPackages, type Course } from '@/lib/content';
+
+interface Props { lang: Lang; course: Course }
+const { lang, course } = Astro.props;
+const s = t(lang);
+const d = course.data;
+const { Content } = await render(course);
+const courses = await getCourses(lang);
+const packages = await getPackages(lang);
+const inPkgs = packages.filter((p) => p.data.courses.includes(course.key));
+const related = courses.filter((c) => c.key !== course.key && c.data.category === d.category).slice(0, 3);
+const alternates = await alternatesFor('courses', course.key);
+const fmt = new Intl.DateTimeFormat(lang === 'hr' ? 'hr-HR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: d.title,
+  description: d.summary,
+  inLanguage: lang,
+  provider: { '@type': 'Organization', name: 'Digitalni korak' },
+  educationalLevel: s.levels[d.level],
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', duration: `PT${d.durationHours}H` },
+  ...(d.price !== null ? { offers: { '@type': 'Offer', price: d.price, priceCurrency: 'EUR', category: 'Paid' } } : {}),
+};
+---
+<Base lang={lang} title={d.seoTitle ?? d.title} description={d.seoDescription ?? d.summary} active="courses" alternates={alternates} og={`${lang}/courses/${course.key}`} jsonLd={ld}>
+  <section class="page-hero c-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={r('home', lang)}>{s.nav.home}</a></li>
+          <li><a href={r('courses', lang)}>{s.nav.courses}</a></li>
+          <li><span aria-current="page">{d.title}</span></li>
+        </ol>
+      </nav>
+      <div class="c-top">
+        <span class="c-ico"><Icon name={categoryIcon[d.category]} size={40} /></span>
+        <span class="tag">{s.categories[d.category]}</span>
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+      <ul class="c-meta">
+        <li><Icon name="clock" size={22} />{s.course.duration(d.durationHours)}</li>
+        <li><Icon name="video" size={22} />{s.course.online}</li>
+        <li><Icon name="signal" size={22} />{s.course.level}: {s.levels[d.level]}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section c-body">
+    <div class="wrap c-grid">
+      <div class="main">
+        <div class="prose"><Content /></div>
+
+        <h2 class="stepped left">{s.course.learn}</h2>
+        <ul class="ticks">
+          {d.outcomes.map((o) => <li><Icon name="checkCircle" size={26} />{o}</li>)}
+        </ul>
+
+        <h2 class="stepped left">{s.course.program}</h2>
+        <ol class="program">
+          {d.program.map((p) => <li>{p}</li>)}
+        </ol>
+
+        <div class="two">
+          <div class="box">
+            <h3><Icon name="users" size={26} />{s.course.forWhom}</h3>
+            <ul>{d.forWhom.map((x) => <li>{x}</li>)}</ul>
+          </div>
+          <div class="box">
+            <h3><Icon name="laptop" size={26} />{s.course.prerequisites}</h3>
+            <ul>{d.prerequisites.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+
+        <h2 class="stepped left">{s.course.sessions}</h2>
+        {d.sessions.length ? (
+          <ul class="sessions">
+            {d.sessions.map((x) => <li><Icon name="calendar" size={22} />{fmt.format(x.date)}, {x.time}{x.note && ` – ${x.note}`}</li>)}
+          </ul>
+        ) : (
+          <p class="no-sessions">{s.course.noSessions}</p>
+        )}
+
+        {inPkgs.length > 0 && (
+          <div class="in-pkg">
+            <Icon name="layers" size={28} />
+            <p>{s.course.inPackages}: {inPkgs.map((p, i) => <>{i > 0 && ', '}<a href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></>)}</p>
+          </div>
+        )}
+      </div>
+
+      <aside class="side">
+        <div class="side-card card">
+          <p class="price-label">{s.course.price}</p>
+          <p class:list={['price', { pending: d.price === null }]}>{formatPrice(d.price, lang, s.course.pricePending)}</p>
+          <ul>
+            <li><Icon name="clock" size={22} />{s.course.duration(d.durationHours)}</li>
+            <li><Icon name="video" size={22} />{s.course.online}</li>
+            <li><Icon name="signal" size={22} />{s.levels[d.level]}</li>
+            <li><Icon name="question" size={22} />{lang === 'hr' ? 'Pitanja tijekom edukacije' : 'Questions welcome'}</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="#prijava"><Icon name="calendar" size={22} />{s.course.enrol}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="prijava">
+    <div class="wrap-narrow">
+      <h2 class="stepped left">{s.course.enrol}: {d.title}</h2>
+      <div class="form-card card">
+        <EnrolForm lang={lang} courses={courses} packages={packages} preselect={`e:${course.key}`} id="c-enrol" />
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="stepped left">{lang === 'hr' ? 'Slične edukacije' : 'Related courses'}</h2>
+        <div class="grid grid-3 rel">{related.map((c) => <CourseCard course={c} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .c-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .c-ico { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: #fff; color: var(--blue); box-shadow: var(--shadow-card); }
+  .c-hero h1 { max-width: 22ch; }
+  .c-meta { display: flex; flex-wrap: wrap; gap: 0.6rem 1.75rem; list-style: none; padding: 0; margin: 1.5rem 0 0; font-weight: 700; color: var(--ink); }
+  .c-meta li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .c-meta :global(svg) { color: var(--accent); }
+
+  .c-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .main h2 { margin-top: 2.75rem; font-size: clamp(1.6rem, 2.8vw, 2rem); }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .ticks li { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .ticks :global(svg) { flex: none; color: var(--ok); margin-top: 0.05rem; }
+  .program { list-style: none; counter-reset: p; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .program li { counter-increment: p; display: flex; gap: 1rem; align-items: center; padding: 0.85rem 1.1rem; background: var(--mist); border-radius: 14px; }
+  .program li::before { content: counter(p); display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font: 800 1rem var(--font-head); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.75rem; }
+  .box { padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: var(--r-card); }
+  .box h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; }
+  .box h3 :global(svg) { color: var(--blue); }
+  .box ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+  .box li::marker { color: var(--accent); }
+  .sessions { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .sessions li { display: flex; gap: 0.6rem; align-items: center; font-weight: 700; }
+  .no-sessions { padding: 1rem 1.2rem; background: var(--mist); border-radius: 14px; margin: 0; }
+  .in-pkg { display: flex; gap: 1rem; align-items: center; margin-top: 2rem; padding: 1.1rem 1.3rem; background: var(--sky); border-radius: 16px; color: var(--blue); }
+  .in-pkg p { margin: 0; color: var(--ink); font-weight: 700; }
+
+  .side { position: sticky; top: 104px; }
+  .side-card { padding: 1.6rem; }
+  .price-label { margin: 0; color: var(--muted); font-weight: 700; }
+  .price { font: 800 2rem var(--font-head); color: var(--ink); margin: 0.1rem 0 1rem; }
+  .price.pending { font-size: 1.15rem; color: var(--warn); background: var(--warn-bg); padding: 0.3rem 0.7rem; border-radius: 8px; display: inline-block; }
+  .side ul { list-style: none; padding: 1rem 0; margin: 0 0 1.25rem; border-block: 1px solid var(--line); display: grid; gap: 0.6rem; }
+  .side li { display: flex; gap: 0.6rem; align-items: center; }
+  .side li :global(svg) { color: var(--accent); }
+
+  .form-card { padding: clamp(1.25rem, 4vw, 2.25rem); }
+  .rel { margin-top: 0.5rem; }
+
+  @media (max-width: 960px) {
+    .c-grid { grid-template-columns: 1fr; }
+    .side { position: static; order: -1; }
+  }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+</style>

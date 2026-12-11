@@ -1,0 +1,93 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import PackageCard from '@/components/PackageCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { copy } from '@/data/copy';
+import { t } from '@/i18n/ui';
+import { r, itemUrl, routeAlternates, type Lang } from '@/i18n/routes';
+import { getCourses, getPackages, formatPrice } from '@/lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang].packages;
+const s = t(lang);
+const courses = await getCourses(lang);
+const packages = await getPackages(lang);
+const used = courses.filter((co) => packages.some((p) => p.data.courses.includes(co.key)));
+---
+<Base lang={lang} title={c.title} description={c.description} active="packages" alternates={routeAlternates('packages')} og={`${lang}/packages`}>
+  <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: s.nav.packages }]} />
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid-3">{packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} headingLevel="h2" />)}</div>
+      <p class="value"><Icon name="checkCircle" size={24} />{s.pkg.value}</p>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="wrap">
+      <h2 class="stepped left">{c.compare}</h2>
+      <div class="table-wrap" role="region" aria-label={c.compare} tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{s.nav.courses}</th>
+              {packages.map((p) => <th scope="col"><a href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {used.map((co) => (
+              <tr>
+                <th scope="row"><a href={itemUrl('courses', lang, co.data.slug)}>{co.data.title}</a></th>
+                {packages.map((p) => (
+                  <td>{p.data.courses.includes(co.key)
+                    ? <span class="yes"><Icon name="check" size={24} label={lang === 'hr' ? 'Uključeno' : 'Included'} /></span>
+                    : <span class="no" aria-label={lang === 'hr' ? 'Nije uključeno' : 'Not included'}>–</span>}</td>
+                ))}
+              </tr>
+            ))}
+            <tr class="sum">
+              <th scope="row">{lang === 'hr' ? 'Ukupno' : 'Total'}</th>
+              {packages.map((p) => <td>{s.pkg.count(p.data.courses.length)}<br /><span>{s.pkg.total(p.data.courses.length * 2)}</span></td>)}
+            </tr>
+            <tr class="sum">
+              <th scope="row">{s.course.price}</th>
+              {packages.map((p) => <td class:list={{ pending: p.data.price === null }}>{formatPrice(p.data.price, lang, s.course.pricePending)}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="single">
+        <div>
+          <h3>{c.single}</h3>
+          <p>{c.singleText}</p>
+        </div>
+        <a class="btn btn-primary" href={r('courses', lang)}>{s.course.all}</a>
+      </aside>
+    </div>
+  </section>
+  <div class="section-tint"><CtaBand lang={lang} /></div>
+</Base>
+<style>
+  .value { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 2.25rem 0 0; font-weight: 700; color: var(--ok); text-align: center; }
+  .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--r-card); }
+  table { width: 100%; min-width: 640px; border-collapse: collapse; }
+  th, td { padding: 0.95rem 1.1rem; text-align: center; border-bottom: 1px solid var(--line); }
+  thead th { font-family: var(--font-head); background: var(--ink); color: #fff; font-size: 1.05rem; }
+  thead th a { color: #fff; }
+  thead th:first-child, tbody th { text-align: left; }
+  tbody th { font-weight: 700; }
+  tbody th a { color: var(--ink); text-decoration: none; }
+  tbody th a:hover { text-decoration: underline; }
+  .yes { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); }
+  .no { color: #9aabc7; font-weight: 700; }
+  .sum th, .sum td { background: var(--mist); font-weight: 700; }
+  .sum span { font-weight: 400; color: var(--muted); }
+  .pending { color: var(--warn) !important; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  .single { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 2.5rem; padding: 1.5rem 1.75rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-card); }
+  .single h3 { margin: 0 0 0.2rem; }
+  .single p { margin: 0; color: var(--muted); }
+</style>
