@@ -3,7 +3,7 @@
 # PROVJERITI: naziv repozitorija i grane prije prvog korištenja.
 backend:
   name: github
-  repo: DJVrana/digitalni-korak
+  repo: DJVrana/Digitalni-korak
   branch: main
 
 # Nacrti se spremaju kao posebna grana dok se ne objave

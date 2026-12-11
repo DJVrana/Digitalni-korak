@@ -16,12 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # Testna adresa: https://<korisnik>.github.io/digitalni-korak/ (noindex).
+      # Testna adresa: https://<korisnik>.github.io/Digitalni-korak/ (noindex).
       # Za objavu na domeni: obriši SITE_BASE i STAGING, postavi SITE_URL na domenu.
       - run: npm run build
         env:
           SITE_URL: https://djvrana.github.io
-          SITE_BASE: /digitalni-korak
+          SITE_BASE: /Digitalni-korak
           STAGING: '1'
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
