@@ -7,7 +7,7 @@ const icons = ['list', 'calendar', 'checkCircle'] as const;
 <ol class="steps">
   {steps.map(([title, text], i) => (
     <li class="step" data-reveal style={`--d:${i * 70}ms`}>
-      <span class="ico"><Icon name={icons[i] ?? 'check'} size={34} /></span>
+      <span class="ico pop"><Icon name={icons[i] ?? 'check'} size={34} /></span>
       <div>
         <h3><span class="n">{i + 1}.</span> {title}</h3>
         <p>{text}</p>

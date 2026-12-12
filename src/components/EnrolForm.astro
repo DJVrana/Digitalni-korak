@@ -75,7 +75,7 @@ const sid = `${id}-ok`;
 </form>
 
 <div class="form-success" id={sid} tabindex="-1" hidden role="status">
-  <div class="ok-ico"><Icon name="check" size={30} /></div>
+  <div class="ok-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
   <h3>{s.okEnrolTitle}</h3>
   <p>{s.okEnrolText}</p>
   <h4>{s.summary}</h4>
@@ -101,6 +101,8 @@ const sid = `${id}-ok`;
     }
     choice.addEventListener('change', fill);
     fill();
+    const termin = new URLSearchParams(location.search).get('termin');
+    if (termin && [...session.options].some((o) => o.value === termin)) session.value = termin;
     initForm(form);
   });
 </script>

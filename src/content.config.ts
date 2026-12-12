@@ -28,7 +28,7 @@ const courses = defineCollection({
     forWhom: z.array(z.string()).default([]),
     prerequisites: z.array(z.string()).default([]),
     sessions: z
-      .array(z.object({ date: z.coerce.date(), time: z.string(), note: z.string().optional() }))
+      .array(z.object({ date: z.coerce.date(), time: z.string(), seats: z.number().int().min(0).nullable().optional(), note: z.string().optional() }))
       .default([]),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
@@ -66,6 +66,8 @@ const blog = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     featured: z.boolean().default(false),
+    /** Ključevi edukacija koje se preporučuju na kraju članka (npr. 'chatgpt-za-pocetnike'). */
+    courses: z.array(z.string()).default([]),
     seoTitle: z.string().optional(),
     draft: z.boolean().default(false),
   }),

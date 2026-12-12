@@ -5,6 +5,9 @@ description: "Od otvaranja ChatGPT-a do prvog korisnog odgovora, u šest jednost
 date: "2026-11-20"
 category: "vodici"
 featured: true
+courses:
+  - "chatgpt-za-pocetnike"
+  - "chatgpt-za-svakodnevni-zivot"
 ---
 
 Ako nikad niste koristili ChatGPT, ovaj vodič je za vas. Ne trebate nikakvo tehničko znanje. Dovoljno je da znate otvoriti internetsku stranicu.

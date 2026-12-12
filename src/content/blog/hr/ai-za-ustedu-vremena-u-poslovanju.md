@@ -5,6 +5,9 @@ description: "Kako pronaći poslove koje AI može skratiti, što automatizirati,
 date: "2026-11-17"
 category: "ai-za-poduzetnike"
 featured: false
+courses:
+  - "ai-za-produktivnost-i-organizaciju"
+  - "ai-za-poslovnu-komunikaciju"
 ---
 
 Svi govore da AI štedi vrijeme, ali rijetko tko kaže gdje točno. Odgovor ovisi o vašem poslu, pa krenite od jednostavne analize.

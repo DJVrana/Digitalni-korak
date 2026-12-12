@@ -20,7 +20,7 @@ export function initForm(form: HTMLFormElement) {
   const msgs: Msgs = JSON.parse(form.dataset.msgs || '{}');
   const provider = form.dataset.provider;
   const endpoint = form.dataset.endpoint;
-  const kind = form.dataset.kind as 'enrollment' | 'contact';
+  const kind = form.dataset.kind as 'enrollment' | 'contact' | 'newsletter';
   const summary = form.querySelector<HTMLElement>('[data-error-summary]');
   const success = document.getElementById(form.dataset.success!)!;
   const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
@@ -105,7 +105,7 @@ export function initForm(form: HTMLFormElement) {
       const [k, key] = sel.value.split(':');
       data.choice = { kind: k === 'p' ? 'package' : 'course', key, title: opt?.textContent?.trim() };
       data.session = String(fd.get('session') || 'first-available');
-    } else {
+    } else if (kind === 'contact') {
       data.topic = String(fd.get('topic') || '');
       data.message = String(fd.get('message') || '').trim();
     }

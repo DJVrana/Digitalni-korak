@@ -22,6 +22,11 @@ npm run build:launch   # izgradnja za objavu – odbija se ako nedostaju obavezn
 | Blog članci | `src/content/blog/hr|en/*.md` ili CMS (`/admin/`) |
 | Tekstovi stranica | `src/data/copy.ts` |
 | Česta pitanja | `src/data/faq.ts` |
+| Termini edukacija ("Sljedeće edukacije") | polje `sessions` u edukaciji (datum, vrijeme, slobodna mjesta) ili CMS |
+| Predavači | `src/data/team.ts` (prazno = sekcija skrivena u verziji za objavu) |
+| Recenzije polaznika | `src/data/testimonials.ts` (prazno = sekcija skrivena) |
+| Fotografije s edukacija | `src/data/gallery.ts` (prazno = sekcija skrivena) |
+| Animacije | `src/styles/motion.css` + `src/lib/motion.ts` (bez vanjskih biblioteka) |
 | Natpisi sučelja (gumbi, obrasci) | `src/i18n/ui.ts` |
 | Boje, fontovi, razmaci | `src/styles/global.css` |
 

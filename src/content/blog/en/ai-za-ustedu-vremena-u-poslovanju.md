@@ -5,6 +5,9 @@ description: "How to find the tasks AI can shorten, what to automate and what to
 date: "2026-11-17"
 category: "ai-za-poduzetnike"
 featured: false
+courses:
+  - "ai-za-produktivnost-i-organizaciju"
+  - "ai-za-poslovnu-komunikaciju"
 ---
 
 Everyone says AI saves time, but few say exactly where. The answer depends on your business, so start with a simple review.

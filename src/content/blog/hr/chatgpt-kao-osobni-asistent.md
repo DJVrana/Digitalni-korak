@@ -5,6 +5,9 @@ description: "Kako ChatGPT-u objasniti tko ste i što trebate, da bi vam odgovar
 date: "2026-12-07"
 category: "chatgpt-savjeti"
 featured: false
+courses:
+  - "chatgpt-za-svakodnevni-zivot"
+  - "chatgpt-napredne-mogucnosti"
 ---
 
 Najveća razlika između povremenog i dobrog korištenja ChatGPT-a je u tome koliko mu kažete o sebi i svom zadatku. Asistent u uredu ne bi znao napisati dobar dopis da mu ne kažete kome je namijenjen. Isto vrijedi i ovdje.

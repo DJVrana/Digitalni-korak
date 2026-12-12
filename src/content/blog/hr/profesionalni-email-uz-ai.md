@@ -5,6 +5,9 @@ description: "Jednostavan postupak u četiri koraka: od nekoliko bilješki do ja
 date: "2026-12-03"
 category: "digitalne-vjestine"
 featured: false
+courses:
+  - "ai-za-poslovnu-komunikaciju"
+  - "chatgpt-za-obrtnike-i-poduzetnike"
 ---
 
 Poslovni e-mail ne treba biti dugačak, ali treba biti jasan. Umjetna inteligencija može vam uštedjeti puno vremena, pod uvjetom da joj date prave informacije.

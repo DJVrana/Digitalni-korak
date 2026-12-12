@@ -5,6 +5,9 @@ description: "Deset konkretnih primjera iz kuhinje, kućanstva, papirologije i s
 date: "2026-12-10"
 category: "chatgpt-savjeti"
 featured: true
+courses:
+  - "chatgpt-za-svakodnevni-zivot"
+  - "chatgpt-za-pocetnike"
 ---
 
 ChatGPT se često spominje u kontekstu posla, ali najviše vremena štedi u sitnicama kod kuće. Evo deset primjera koje možete isprobati već danas. Uz svaki je i poruka koju možete kopirati i prilagoditi.

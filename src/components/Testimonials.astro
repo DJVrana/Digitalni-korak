@@ -1,0 +1,45 @@
+---
+import { testimonials } from '@/data/testimonials';
+import { gallery } from '@/data/gallery';
+import { copy } from '@/data/copy';
+import { url, type Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+---
+{testimonials.length > 0 && (
+  <section class="section reviews">
+    <div class="wrap">
+      <div class="section-head" data-reveal><h2 class="stepped">{c.reviews.title}</h2></div>
+      <div class="grid grid-3" data-reveal-group="90">
+        {testimonials.map((x) => (
+          <figure class="rv card">
+            <svg viewBox="0 0 40 30" class="q" aria-hidden="true"><path d="M2 28V17C2 8 7 3 15 2v6c-4 1-6 4-6 8h6v12zm22 0V17c0-9 5-14 13-15v6c-4 1-6 4-6 8h6v12z" fill="currentColor" /></svg>
+            <blockquote>{x.quote[lang]}</blockquote>
+            <figcaption><strong>{x.name}</strong><span>{x.context[lang]}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+{gallery.length > 0 && (
+  <section class="section gallery">
+    <div class="wrap">
+      <div class="section-head" data-reveal><h2 class="stepped">{c.gallery.title}</h2></div>
+      <div class="gal" data-reveal-group="70" data-reveal-variant="clip">
+        {gallery.map((g) => <figure class="g"><img src={url(g.src)} alt={g.alt[lang]} loading="lazy" decoding="async" /></figure>)}
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .rv { margin: 0; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+  .q { width: 34px; color: var(--accent); }
+  blockquote { margin: 0; font-size: 1.15rem; color: var(--ink); flex: 1; }
+  figcaption { display: grid; color: var(--muted); }
+  figcaption strong { color: var(--ink); }
+  .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+  .g { margin: 0; }
+  .gal img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-card); }
+</style>

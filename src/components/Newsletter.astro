@@ -1,0 +1,65 @@
+---
+/**
+ * Prijava na newsletter. Šalje se istim putem kao ostali obrasci (forms.endpoint, type: 'newsletter').
+ * Za pravilnu implementaciju servis mora poslati e-mail za potvrdu prijave (double opt-in)
+ * i omogućiti odjavu u svakom e-mailu.
+ */
+import '@/styles/forms.css';
+import { r, type Lang } from '@/i18n/routes';
+import { forms } from '@/config/site';
+import { t } from '@/i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = t(lang).form;
+const c = lang === 'hr'
+  ? { title: 'Novi termini i savjeti na vaš e-mail', text: 'Najviše dva e-maila mjesečno: novi termini edukacija i praktični savjeti. Odjava jednim klikom.', btn: 'Prijavi me', ok: 'Provjerite e-poštu', okText: 'Poslali smo vam poruku za potvrdu prijave.', consent: 'Pristajem primati obavijesti Digitalnog koraka. Pročitao/la sam ', label: 'Vaša e-mail adresa' }
+  : { title: 'New dates and tips by email', text: 'At most two emails a month: new course dates and practical tips. Unsubscribe with one click.', btn: 'Subscribe', ok: 'Check your inbox', okText: 'We have sent you an email to confirm your subscription.', consent: 'I agree to receive updates from Digitalni korak. I have read the ', label: 'Your email address' };
+const msgs = { ...f, choice: '', session: '' };
+---
+<div class="nl">
+  <div class="nl-txt">
+    <h2>{c.title}</h2>
+    <p>{c.text}</p>
+  </div>
+  <form class="nl-form" novalidate data-form data-kind="newsletter" data-provider={forms.provider} data-endpoint={forms.endpoint ?? ''} data-success="nl-ok" data-msgs={JSON.stringify(msgs)}>
+    <div class="nl-row">
+      <label for="nl-email" class="visually-hidden">{c.label}</label>
+      <input id="nl-email" name="email" type="email" autocomplete="email" placeholder={c.label} required aria-describedby="nl-email-err" />
+      <button class="btn btn-light" type="submit">{c.btn}</button>
+    </div>
+    <p class="err" id="nl-email-err" data-error-for="email" hidden></p>
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="nl-check">
+      <input id="nl-consent" name="consent" type="checkbox" required aria-describedby="nl-consent-err" />
+      <label for="nl-consent">{c.consent}<a href={r('privacy', lang)}>{f.privacyLink}</a>.</label>
+    </div>
+    <p class="err" id="nl-consent-err" data-error-for="consent" hidden></p>
+    <div class="form-alert" data-send-error tabindex="-1" hidden role="alert">{f.errSend} info@digitalnikorak.hr.</div>
+  </form>
+  <div class="form-success nl-ok" id="nl-ok" tabindex="-1" hidden role="status">
+    <div class="ok-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+    <h3>{c.ok}</h3>
+    <p>{c.okText}</p>
+    {forms.provider === 'none' && <p class="test">{f.testNotice}</p>}
+  </div>
+</div>
+<script>
+  import { initForm } from '@/lib/forms-client';
+  document.querySelectorAll<HTMLFormElement>('form[data-kind="newsletter"]').forEach(initForm);
+</script>
+<style>
+  .nl { display: grid; grid-template-columns: 1fr 1.1fr; gap: 1.25rem 3rem; align-items: center; padding: clamp(1.5rem, 4vw, 2.25rem); border-radius: var(--r-panel); background: linear-gradient(120deg, var(--blue), #1f5bc4); color: #e3edfc; }
+  h2 { color: #fff; font-size: clamp(1.4rem, 2.6vw, 1.8rem); margin-bottom: 0.4rem; }
+  .nl-txt p { margin: 0; }
+  .nl-row { display: flex; gap: 0.6rem; }
+  .nl-row input { flex: 1; min-width: 0; min-height: 3.25rem; padding: 0.7rem 1rem; font: inherit; font-size: 1.1rem; border-radius: 12px; border: 2px solid transparent; background: #fff; color: var(--text); }
+  .nl-row input:focus { outline: none; border-color: #8cbcff; box-shadow: 0 0 0 4px rgb(140 188 255 / .35); }
+  .nl-row input[aria-invalid='true'] { border-color: #ffb4a8; }
+  .nl-check { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; margin-top: 0.75rem; font-size: 0.98rem; }
+  .nl-check input { width: 1.4rem; height: 1.4rem; margin: 0.1rem 0 0; accent-color: #fff; }
+  .nl-check a { color: #fff; }
+  .err { margin: 0.5rem 0 0; color: #ffe0da; font-weight: 700; }
+  .nl-ok { background: #fff; color: var(--text); }
+  @media (max-width: 860px) { .nl { grid-template-columns: 1fr; } }
+  @media (max-width: 460px) { .nl-row { flex-direction: column; } }
+</style>

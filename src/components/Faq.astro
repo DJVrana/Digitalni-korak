@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 interface Props { items: Array<{ q: string; a: string }> }
 const { items } = Astro.props;
 ---
-<div class="faq">
+<div class="faq" data-reveal-group="50">
   {items.map((it) => (
     <details>
       <summary><span>{it.q}</span><Icon name="chevronDown" size={24} class="chev" /></summary>
@@ -26,8 +26,15 @@ const { items } = Astro.props;
   details[open] :global(.chev) { transform: rotate(180deg); }
   .a { padding: 0 1.35rem 1.25rem; color: var(--text); max-width: 70ch; }
   .a p { margin: 0; }
+  /* Glatko otvaranje/zatvaranje (Chrome/Edge; ostali preglednici otvaraju odmah) */
   @media (prefers-reduced-motion: no-preference) {
-    details[open] .a { animation: faq-in 240ms var(--ease-out); }
-    @keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } }
+    .faq { interpolate-size: allow-keywords; }
+    details::details-content {
+      block-size: 0; overflow: hidden;
+      transition: block-size 320ms var(--ease-out), content-visibility 320ms allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; }
+    details .a { opacity: 0; transform: translateY(-6px); transition: opacity 260ms ease, transform 320ms var(--ease-out); }
+    details[open] .a { opacity: 1; transform: none; transition-delay: 60ms; }
   }
 </style>

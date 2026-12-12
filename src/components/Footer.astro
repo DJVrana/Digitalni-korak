@@ -1,14 +1,22 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import Newsletter from './Newsletter.astro';
 import { t } from '@/i18n/ui';
-import { r, type Lang } from '@/i18n/routes';
+import { r, itemUrl, type Lang } from '@/i18n/routes';
 import { site } from '@/config/site';
+import { getCourses, getPackages, getPosts } from '@/lib/content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang);
 const year = new Date().getFullYear();
+const courses = (await getCourses(lang)).slice(0, 5);
+const packages = await getPackages(lang);
+const posts = (await getPosts(lang)).slice(0, 3);
+const L = lang === 'hr'
+  ? { nav: 'Navigacija', courses: 'Edukacije', packages: 'Paketi', blog: 'Blog', contact: 'Kontakt', all: 'Sve edukacije', faq: 'Česta pitanja', privacy: 'Politika privatnosti', social: 'Društvene mreže' }
+  : { nav: 'Navigation', courses: 'Courses', packages: 'Packages', blog: 'Blog', contact: 'Contact', all: 'All courses', faq: 'FAQ', privacy: 'Privacy policy', social: 'Social media' };
 const socials = [
   ['facebook', 'Facebook', site.social.facebook],
   ['instagram', 'Instagram', site.social.instagram],
@@ -17,49 +25,59 @@ const socials = [
 ] as const;
 ---
 <footer class="site-footer">
+  <div class="wrap nl-wrap"><Newsletter lang={lang} /></div>
   <div class="wrap top">
     <div class="about">
       <a href={r('home', lang)} class="brand"><Logo lang={lang} inverted /></a>
-      <ul class="social" aria-label="Društvene mreže">
+      <ul class="contact">
+        <li><Icon name="mail" size={22} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="globe" size={22} /><a href={site.url}>{site.domain}</a></li>
+        {site.phone && <li><Icon name="phone" size={22} /><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+      </ul>
+      <ul class="social" aria-label={L.social}>
         {socials.map(([icon, name, href]) => (
           <li>
             {href ? (
-              <a href={href} rel="noopener" target="_blank" aria-label={name}><Icon name={icon} size={24} /></a>
+              <a href={href} rel="noopener" target="_blank" aria-label={name}><Icon name={icon} size={22} /></a>
             ) : (
-              <span class="soon" title={`${name}: ${s.footer.socialSoon}`}><Icon name={icon} size={24} /><span class="visually-hidden">{`${name}: ${s.footer.socialSoon}`}</span></span>
+              <span class="soon" title={`${name}: ${s.footer.socialSoon}`}><Icon name={icon} size={22} /><span class="visually-hidden">{`${name}: ${s.footer.socialSoon}`}</span></span>
             )}
           </li>
         ))}
       </ul>
     </div>
 
-    <nav aria-label={s.footer.explore}>
-      <h2>{s.footer.explore}</h2>
+    <nav aria-label={L.nav}>
+      <h2>{L.nav}</h2>
       <ul>
-        <li><a href={r('courses', lang)}>{s.nav.courses}</a></li>
-        <li><a href={r('packages', lang)}>{s.nav.packages}</a></li>
+        <li><a href={r('home', lang)}>{s.nav.home}</a></li>
+        <li><a href={r('about', lang)}>{s.nav.about}</a></li>
         <li><a href={r('how', lang)}>{s.nav.how}</a></li>
+        <li><a href={r('faq', lang)}>{L.faq}</a></li>
+        <li><a href={r('contact', lang)}>{s.nav.contact}</a></li>
         <li><a href={r('enrol', lang)}>{s.nav.enrol}</a></li>
       </ul>
     </nav>
 
-    <nav aria-label={s.footer.info}>
-      <h2>{s.footer.info}</h2>
+    <nav aria-label={L.courses}>
+      <h2>{L.courses}</h2>
       <ul>
-        <li><a href={r('about', lang)}>{s.nav.about}</a></li>
-        <li><a href={r('blog', lang)}>{s.nav.blog}</a></li>
-        <li><a href={r('faq', lang)}>{lang === 'hr' ? 'Česta pitanja' : 'FAQ'}</a></li>
-        <li><a href={r('privacy', lang)}>{lang === 'hr' ? 'Politika privatnosti' : 'Privacy policy'}</a></li>
+        {courses.map((c) => <li><a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a></li>)}
+        <li><a class="more" href={r('courses', lang)}>{L.all}</a></li>
       </ul>
     </nav>
 
-    <div>
-      <h2>{s.footer.contact}</h2>
-      <ul class="contact">
-        <li><Icon name="mail" size={22} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><Icon name="globe" size={22} /><a href={site.url}>{site.domain}</a></li>
-        {site.phone && <li><Icon name="phone" size={22} /><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
-      </ul>
+    <div class="stack">
+      <nav aria-label={L.packages}>
+        <h2>{L.packages}</h2>
+        <ul>{packages.map((p) => <li><a href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></li>)}</ul>
+      </nav>
+      <nav aria-label={L.blog}>
+        <h2>{L.blog}</h2>
+        <ul>
+          {posts.map((p) => <li><a href={itemUrl('blog', lang, p.data.slug)}>{p.data.title}</a></li>)}
+        </ul>
+      </nav>
     </div>
   </div>
   <div class="wrap bottom">
@@ -67,37 +85,42 @@ const socials = [
       © {year} {site.legal.entityName ?? 'Digitalni korak'}. {s.footer.rights}
       {site.legal.oib && <> OIB: {site.legal.oib}</>}
     </p>
+    <p><a href={r('privacy', lang)}>{L.privacy}</a></p>
     <p>{s.footer.madeWithAi}</p>
   </div>
 </footer>
 
 <style>
-  .site-footer { background: var(--ink); color: #d5e2f6; margin-top: 0; }
+  .site-footer { background: var(--ink); color: #d5e2f6; padding-top: clamp(2.5rem, 6vw, 3.5rem); }
+  .nl-wrap { margin-bottom: clamp(2.5rem, 6vw, 3.5rem); }
   .top {
-    display: grid; gap: 2.5rem 2rem; padding-block: clamp(3rem, 7vw, 4.5rem) 2.5rem;
-    grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+    display: grid; gap: 2.5rem 2rem; padding-bottom: 2.5rem;
+    grid-template-columns: 1.35fr 0.9fr 1.2fr 1.2fr;
   }
-  .brand { text-decoration: none; display: inline-block; }
-  h2 { color: #fff; font-size: 1.1rem; margin-bottom: 1rem; letter-spacing: 0; }
+  .brand { text-decoration: none; display: inline-block; margin-bottom: 1.25rem; }
+  h2 { color: #fff; font-size: 1.1rem; margin-bottom: 0.9rem; letter-spacing: 0; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li + li { margin-top: 0.35rem; }
-  a { color: #e6eefb; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; }
+  li + li { margin-top: 0.2rem; }
+  a { color: #e6eefb; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; line-height: 1.3; }
   a:hover { color: #fff; text-decoration: underline; }
+  .more { color: #8cbcff; font-weight: 700; }
+  .stack { display: grid; gap: 1.75rem; align-content: start; }
   .contact li { display: flex; align-items: center; gap: 0.7rem; }
   .contact :global(svg) { color: #8cbcff; flex: none; }
-  .social { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+  .social { display: flex; gap: 0.55rem; margin-top: 1.25rem; }
   .social li + li { margin: 0; }
   .social a, .social .soon {
-    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px;
-    background: rgb(255 255 255 / 0.08); color: #fff;
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px;
+    background: rgb(255 255 255 / 0.08); color: #fff; transition: background-color 180ms ease, transform 180ms var(--ease-out);
   }
-  .social a:hover { background: rgb(255 255 255 / 0.16); }
+  .social a:hover { background: rgb(255 255 255 / 0.18); transform: translateY(-2px); }
   .social .soon { opacity: 0.45; }
   .bottom {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;
-    padding-block: 1.4rem 1.8rem; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 0.98rem; color: #aebfdc;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 2rem;
+    padding-block: 1rem 1.6rem; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 0.98rem; color: #aebfdc;
   }
   .bottom p { margin: 0; }
-  @media (max-width: 900px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
-  @media (max-width: 520px) { .top { grid-template-columns: 1fr; } }
+  .bottom a { color: #aebfdc; }
+  @media (max-width: 1000px) { .top { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } }
 </style>

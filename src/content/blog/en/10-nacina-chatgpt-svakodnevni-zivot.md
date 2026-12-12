@@ -5,6 +5,9 @@ description: "Ten practical examples from the kitchen, the household, paperwork 
 date: "2026-12-10"
 category: "chatgpt-savjeti"
 featured: true
+courses:
+  - "chatgpt-za-svakodnevni-zivot"
+  - "chatgpt-za-pocetnike"
 ---
 
 ChatGPT is usually discussed in a work context, but it saves the most time on small things at home. Here are ten examples you can try today, each with a message you can copy and adapt.

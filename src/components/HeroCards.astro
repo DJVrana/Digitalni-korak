@@ -1,0 +1,69 @@
+---
+/** Plutajuće kartice s primjerima zadataka u hero sekciji (izmjenjuju se u parovima). */
+import Icon from './Icon.astro';
+import type { Lang } from '@/i18n/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const items = lang === 'hr'
+  ? [['mail', 'Napiši profesionalni e‑mail'], ['browser', 'Izradi web stranicu'], ['palette', 'Napravi oglas'], ['calendar', 'Organiziraj svoj dan']]
+  : [['mail', 'Write a professional email'], ['browser', 'Build a website'], ['palette', 'Create an ad'], ['calendar', 'Plan your day']];
+const label = lang === 'hr' ? 'Primjer zadatka' : 'Example task';
+---
+<div class="hero-cards" data-hero-cards data-phase="a" aria-hidden="true">
+  {items.map(([icon, text], i) => (
+    <div class:list={['hc', `pos-${i % 2}`, i < 2 ? 'ph-a' : 'ph-b']}>
+      <span class="hc-ico"><Icon name={icon as any} size={22} /></span>
+      <div class="hc-body">
+        <span class="hc-label">{label}</span>
+        <span class="hc-text">{text}</span>
+        <span class="hc-lines"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  ))}
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-hero-cards]');
+  if (box && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let visible = true;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(box);
+    setInterval(() => {
+      if (!visible || document.hidden) return;
+      box.dataset.phase = box.dataset.phase === 'a' ? 'b' : 'a';
+    }, 4200);
+  }
+</script>
+<style>
+  .hero-cards { position: absolute; inset: 0; pointer-events: none; }
+  .hc {
+    position: absolute; display: flex; gap: 0.7rem; align-items: flex-start; width: min(270px, 52%);
+    padding: 0.8rem 0.95rem; background: #fff; border-radius: 16px; border: 1px solid var(--line);
+    box-shadow: 0 2px 4px rgb(12 37 80 / 0.06), 0 18px 36px -18px rgb(12 37 80 / 0.35);
+    opacity: 0; transform: translateY(10px) scale(0.96);
+    transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out);
+  }
+  .pos-0 { right: -2%; bottom: 4%; }
+  .pos-1 { left: -2%; top: -1%; }
+  [data-phase='a'] .ph-a, [data-phase='b'] .ph-b { opacity: 1; transform: none; transition-delay: 380ms; }
+  [data-phase='a'] .ph-a.pos-1, [data-phase='b'] .ph-b.pos-1 { transition-delay: 620ms; }
+  .hc-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--sky); color: var(--blue); }
+  .hc-body { display: grid; gap: 0.15rem; min-width: 0; }
+  .hc-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .hc-text { font-family: var(--font-head); font-weight: 700; font-size: 1rem; line-height: 1.25; color: var(--ink); }
+  .hc-lines { display: grid; gap: 4px; margin-top: 0.35rem; }
+  .hc-lines i { display: block; height: 6px; border-radius: 3px; background: var(--sky-2); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-out); }
+  .hc-lines i:nth-child(2) { width: 82%; }
+  .hc-lines i:nth-child(3) { width: 58%; }
+  [data-phase='a'] .ph-a .hc-lines i, [data-phase='b'] .ph-b .hc-lines i { transform: scaleX(1); transition-delay: 900ms; }
+  [data-phase='a'] .ph-a .hc-lines i:nth-child(2), [data-phase='b'] .ph-b .hc-lines i:nth-child(2) { transition-delay: 1100ms; }
+  [data-phase='a'] .ph-a .hc-lines i:nth-child(3), [data-phase='b'] .ph-b .hc-lines i:nth-child(3) { transition-delay: 1300ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .hc, .hc-lines i { transition: none; }
+  }
+  @media (max-width: 600px) {
+    .hc { width: 62%; padding: 0.6rem 0.75rem; gap: 0.55rem; }
+    .pos-1 { display: none; }
+    .pos-0 { right: 0; bottom: -2%; }
+    .hc-ico { width: 34px; height: 34px; }
+    .hc-text { font-size: 0.95rem; }
+  }
+</style>

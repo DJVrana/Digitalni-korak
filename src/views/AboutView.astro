@@ -6,6 +6,8 @@ import PhotoSlot from '@/components/PhotoSlot.astro';
 import LearnersArt from '@/components/LearnersArt.astro';
 import WhyUs from '@/components/WhyUs.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import Team from '@/components/Team.astro';
+import Testimonials from '@/components/Testimonials.astro';
 import { copy } from '@/data/copy';
 import { t } from '@/i18n/ui';
 import { r, routeAlternates, type Lang } from '@/i18n/routes';
@@ -22,7 +24,7 @@ const s = t(lang);
       <div class="prose story">
         {c.body.map((p) => <p>{p}</p>)}
       </div>
-      <div class="media">
+      <div class="media" data-reveal="clip">
         <PhotoSlot src={site.photos.about} alt={lang === 'hr' ? 'Polaznici Digitalnog koraka' : 'Digitalni korak participants'}>
           <LearnersArt lang={lang} />
         </PhotoSlot>
@@ -32,10 +34,10 @@ const s = t(lang);
   <section class="section section-tint">
     <div class="wrap">
       <h2 class="stepped left">{c.valuesTitle}</h2>
-      <div class="grid grid-3 values">
+      <div class="grid grid-3 values" data-reveal-group="90">
         {c.values.map(([icon, title, text]) => (
-          <div class="value card">
-            <span class="ico"><Icon name={icon as any} size={30} /></span>
+          <div class="value card lift">
+            <span class="ico ico-anim pop"><Icon name={icon as any} size={30} /></span>
             <h3>{title}</h3>
             <p>{text}</p>
           </div>
@@ -44,15 +46,8 @@ const s = t(lang);
     </div>
   </section>
   <WhyUs lang={lang} />
-  <section class="section team">
-    <div class="wrap">
-      <h2 class="stepped left">{c.teamTitle}</h2>
-      <div class="team-slot">
-        <span class="ico"><Icon name="users" size={34} /></span>
-        <p>{c.teamText}</p>
-      </div>
-    </div>
-  </section>
+  <Team lang={lang} />
+  <Testimonials lang={lang} />
   <CtaBand lang={lang} />
 </Base>
 <style>
@@ -61,9 +56,5 @@ const s = t(lang);
   .values .value { padding: 1.6rem; }
   .ico { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 1rem; }
   .value p { color: var(--muted); margin: 0; }
-  .team { padding-bottom: calc(var(--section) * 0.6); }
-  .team-slot { display: flex; align-items: center; gap: 1.25rem; padding: 1.75rem; border: 2px dashed var(--sky-2); border-radius: var(--r-card); }
-  .team-slot .ico { margin: 0; flex: none; }
-  .team-slot p { margin: 0; color: var(--muted); font-size: 1.15rem; }
   @media (max-width: 900px) { .a-grid { grid-template-columns: 1fr; } .media { max-width: 520px; } }
 </style>

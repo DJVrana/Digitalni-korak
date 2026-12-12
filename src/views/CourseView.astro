@@ -62,12 +62,12 @@ const ld = {
         <div class="prose"><Content /></div>
 
         <h2 class="stepped left">{s.course.learn}</h2>
-        <ul class="ticks">
+        <ul class="ticks" data-reveal-group="60">
           {d.outcomes.map((o) => <li><Icon name="checkCircle" size={26} />{o}</li>)}
         </ul>
 
         <h2 class="stepped left">{s.course.program}</h2>
-        <ol class="program">
+        <ol class="program" data-reveal-group="60">
           {d.program.map((p) => <li>{p}</li>)}
         </ol>
 
@@ -128,7 +128,7 @@ const ld = {
     <section class="section">
       <div class="wrap">
         <h2 class="stepped left">{lang === 'hr' ? 'Slične edukacije' : 'Related courses'}</h2>
-        <div class="grid grid-3 rel">{related.map((c) => <CourseCard course={c} lang={lang} />)}</div>
+        <div class="grid grid-3 rel" data-reveal-group="90">{related.map((c) => <CourseCard course={c} lang={lang} />)}</div>
       </div>
     </section>
   )}

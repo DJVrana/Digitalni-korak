@@ -5,6 +5,9 @@ description: "A short overview of five tools for writing, design and organisatio
 date: "2026-11-26"
 category: "ai-za-poduzetnike"
 featured: false
+courses:
+  - "chatgpt-za-obrtnike-i-poduzetnike"
+  - "ai-alati-za-dizajn-i-kreativnost"
 ---
 
 You don't need ten apps. For most small businesses it's enough to know five tools and what each one is for. Note: these are not paid recommendations and we receive no commission. Features and prices change often, so check before you decide.

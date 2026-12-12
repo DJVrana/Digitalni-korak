@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import '@/styles/motion.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { t } from '@/i18n/ui';
@@ -76,6 +77,7 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">{s.skip}</a>
     {staging && <div class="staging-bar" role="note">{lang === 'hr' ? 'Testna verzija – podaci označeni žutom bojom upisuju se prije objave.' : 'Test version – details highlighted in yellow will be added before launch.'}</div>}
     <Header lang={lang} active={active} alternates={alternates} />
@@ -84,16 +86,7 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     </main>
     <Footer lang={lang} />
     <script>
-      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const io = new IntersectionObserver(
-          (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-        );
-        els.forEach((el) => io.observe(el));
-      } else {
-        els.forEach((el) => el.classList.add('is-in'));
-      }
+      import '@/lib/motion';
     </script>
     <style is:global>
       main:focus { outline: none; }

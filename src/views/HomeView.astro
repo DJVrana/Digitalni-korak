@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/Icon.astro';
 import HeroArt from '@/components/HeroArt.astro';
+import HeroCards from '@/components/HeroCards.astro';
 import PhotoSlot from '@/components/PhotoSlot.astro';
 import CourseCard from '@/components/CourseCard.astro';
 import PackageCard from '@/components/PackageCard.astro';
@@ -10,6 +11,11 @@ import Steps from '@/components/Steps.astro';
 import WhyUs from '@/components/WhyUs.astro';
 import Faq from '@/components/Faq.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import MakeShowcase from '@/components/MakeShowcase.astro';
+import Upcoming from '@/components/Upcoming.astro';
+import Team from '@/components/Team.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import Stats from '@/components/Stats.astro';
 import { copy } from '@/data/copy';
 import { faq } from '@/data/faq';
 import { categoryIcon, categoryOrder } from '@/data/categories';
@@ -25,14 +31,20 @@ const how = copy[lang].how;
 const s = t(lang);
 const courses = await getCourses(lang);
 const packages = await getPackages(lang);
-const posts = (await getPosts(lang)).slice(0, 3);
+const allPosts = await getPosts(lang);
+const posts = allPosts.slice(0, 3);
 const popular = courses.filter((x) => x.data.popular).slice(0, 3);
+const words = c.h1.replace(/\.$/, '').split(' ');
 ---
 <Base lang={lang} title={c.title} description={c.description} active="home" alternates={routeAlternates('home')} og={`${lang}/home`}>
-  <section class="hero">
+  <section class="hero" data-loop>
+    <div class="blob b1" aria-hidden="true"></div>
+    <div class="blob b2" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1>{c.h1.replace(/\.$/, '')}{c.h1.endsWith('.') && <span class="punct">.</span>}</h1>
+        <h1 class="hero-title">
+          {words.map((w, i) => <><span class="w"><span class="wi" style={`--i:${i}`}>{w}</span></span>{i < words.length - 1 && ' '}</>)}<span class="w"><span class="wi punct" style={`--i:${words.length}`}>.</span></span>
+        </h1>
         <p class="lead">{c.sub}</p>
         <div class="btn-row">
           <a class="btn btn-primary" href={r('courses', lang)}><Icon name="cap" size={24} />{c.ctaCourses}</a>
@@ -43,6 +55,7 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
         <PhotoSlot src={site.photos.hero} alt={lang === 'hr' ? 'Osoba sudjeluje u online edukaciji putem laptopa' : 'A person taking part in an online course on a laptop'} eager>
           <HeroArt lang={lang} />
         </PhotoSlot>
+        <HeroCards lang={lang} />
       </div>
     </div>
   </section>
@@ -57,41 +70,44 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
 
   <section class="section learn" id="sto-ucimo">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2 class="stepped">{c.learnTitle}</h2>
         <p>{c.learnSub}</p>
       </div>
-      <div class="grid grid-4">
-        {categoryOrder.map((cat, i) => (
-          <article class="topic card" data-reveal style={`--d:${i * 60}ms`}>
-            <span class="t-ico"><Icon name={categoryIcon[cat]} size={34} /></span>
+      <div class="grid grid-4" data-reveal-group="80">
+        {categoryOrder.map((cat) => (
+          <article class="topic card lift">
+            <span class="t-ico ico-anim pop"><Icon name={categoryIcon[cat]} size={34} /></span>
             <h3>{s.categories[cat]}</h3>
             <p>{c.learn[cat]}</p>
             <a class="link-more" href={r('courses', lang, `?tema=${cat}`)} aria-label={`${c.learnMore}: ${s.categories[cat]}`}><span>{c.learnMore}</span><Icon name="chevron" size={20} /></a>
           </article>
         ))}
       </div>
+      <Stats lang={lang} values={{ courses: courses.length, packages: packages.length, posts: allPosts.length, hours: courses[0]?.data.durationHours ?? 0 }} />
     </div>
   </section>
 
   <section class="section section-tint">
     <div class="wrap">
       <div class="head-row">
-        <div class="section-head left">
+        <div class="section-head left" data-reveal>
           <h2 class="stepped left">{c.popularTitle}</h2>
           <p>{c.popularSub}</p>
         </div>
         <a class="btn btn-soft" href={r('courses', lang)}>{c.allCourses}</a>
       </div>
-      <div class="grid grid-3">
+      <div class="grid grid-3" data-reveal-group="90">
         {popular.map((course) => <CourseCard course={course} lang={lang} />)}
       </div>
     </div>
   </section>
 
+  <MakeShowcase lang={lang} courses={courses} />
+
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2 class="stepped">{how.title}</h2>
         <p>{how.lead}</p>
       </div>
@@ -100,19 +116,26 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
     </div>
   </section>
 
-  <section class="section section-tint" id="paketi">
+  <Upcoming lang={lang} limit={4} tint />
+
+  <section class="section" id="paketi">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2 class="stepped">{c.packagesTitle}</h2>
         <p>{c.packagesSub}</p>
       </div>
-      <div class="grid grid-3 pk">
+      <div class="grid grid-3 pk" data-reveal-group="100">
         {packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} />)}
       </div>
+      <p class="center-link"><a class="link-more" href={r('packages', lang)}><span>{c.allPackages}</span><Icon name="chevron" size={20} /></a></p>
     </div>
   </section>
 
   <WhyUs lang={lang} />
+
+  <Team lang={lang} />
+
+  <Testimonials lang={lang} />
 
   <div class="wrap">
     <aside class="fun" data-reveal>
@@ -124,13 +147,13 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
   <section class="section">
     <div class="wrap">
       <div class="head-row">
-        <div class="section-head left">
+        <div class="section-head left" data-reveal>
           <h2 class="stepped left">{c.blogTitle}</h2>
           <p>{c.blogSub}</p>
         </div>
         <a class="btn btn-soft" href={r('blog', lang)}>{c.allPosts}</a>
       </div>
-      <div class="grid grid-3">
+      <div class="grid grid-3" data-reveal-group="90">
         {posts.map((p) => <PostCard post={p} lang={lang} />)}
       </div>
     </div>
@@ -138,7 +161,7 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
 
   <section class="section section-tint faq-sec">
     <div class="wrap faq-grid">
-      <div>
+      <div data-reveal>
         <h2 class="stepped left">{c.faqTitle}</h2>
         <p class="lead">{copy[lang].faq.lead}</p>
         <a class="btn btn-ghost" href={r('faq', lang)}>{c.allFaq}</a>
@@ -164,14 +187,30 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
     content: ''; display: block; width: 92px; height: 16px; margin-top: 0.3em;
     background: var(--step-mark) no-repeat left center / contain;
   }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .wi { display: inline-block; }
+  .w:has(.punct) { margin-left: -0.13em; }
+  .w .punct { margin-left: 0; }
   .hero-copy .lead { max-width: 34rem; margin-bottom: 2rem; }
   .hero-media { position: relative; margin-right: clamp(-2rem, -2vw, 0rem); }
   .hero-media :global(.photo) { aspect-ratio: 6 / 5; }
+  .blob { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(8px); opacity: 0.7; }
+  .b1 { width: 520px; height: 520px; right: 4%; top: -12%; background: radial-gradient(circle, #cfe2fc 0%, transparent 65%); }
+  .b2 { width: 420px; height: 420px; left: -8%; bottom: -30%; background: radial-gradient(circle, #e3eefc 0%, transparent 65%); }
+  .hero-grid { position: relative; }
   @media (prefers-reduced-motion: no-preference) {
-    .hero-copy > * { animation: hero-in 640ms var(--ease-out) both; }
-    .hero-copy > :nth-child(2) { animation-delay: 80ms; }
-    .hero-copy > :nth-child(3) { animation-delay: 150ms; }
-    @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+    .wi { transform: translateY(105%); animation: word-in 760ms var(--ease-out) forwards; animation-delay: calc(120ms + var(--i) * 55ms); }
+    .hero-copy h1::after { clip-path: inset(0 100% 0 0); animation: draw-line 800ms var(--ease-in-out) 750ms forwards; }
+    .hero-copy .lead, .hero-copy .btn-row { animation: hero-in 700ms var(--ease-out) both; }
+    .hero-copy .lead { animation-delay: 520ms; }
+    .hero-copy .btn-row { animation-delay: 650ms; }
+    @keyframes word-in { to { transform: none; } }
+    @keyframes draw-line { to { clip-path: inset(0 0 0 0); } }
+    @keyframes hero-in { from { opacity: 0; transform: translateY(14px); } }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (hover: hover) {
+    .b1 { animation: drift 18s ease-in-out infinite; }
+    .b2 { animation: drift 22s ease-in-out infinite reverse; }
   }
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
@@ -195,8 +234,7 @@ const popular = courses.filter((x) => x.data.popular).slice(0, 3);
   }
 
   .learn { padding-top: calc(var(--section) * 0.85); }
-  .topic { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem 1.2rem; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .topic:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); } }
+  .topic { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem 1.2rem; }
   .t-ico { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 0.4rem; }
   .topic h3 { margin: 0; font-size: 1.3rem; }
   .topic p { color: var(--muted); margin: 0; flex: 1; }

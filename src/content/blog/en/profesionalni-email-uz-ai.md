@@ -5,6 +5,9 @@ description: "A simple four-step process: from a few notes to a clear business e
 date: "2026-12-03"
 category: "digitalne-vjestine"
 featured: false
+courses:
+  - "ai-za-poslovnu-komunikaciju"
+  - "chatgpt-za-obrtnike-i-poduzetnike"
 ---
 
 A business email doesn't need to be long, but it does need to be clear. AI can save you a lot of time, as long as you give it the right information.

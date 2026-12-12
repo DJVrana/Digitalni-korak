@@ -30,13 +30,13 @@ const s = t(lang);
     <div class="wrap h-grid">
       <div>
         <h2 class="stepped left">{c.notesTitle}</h2>
-        <ul class="notes">
+        <ul class="notes" data-reveal-group="60">
           {c.notes.map(([icon, text]) => <li><span class="ico"><Icon name={icon as any} size={24} /></span>{text}</li>)}
         </ul>
       </div>
       <div>
         <h2 class="stepped left">{c.dayTitle}</h2>
-        <ol class="timeline">
+        <ol class="timeline" data-reveal-group="90">
           {c.day.map(([when, what]) => <li><h3>{when}</h3><p>{what}</p></li>)}
         </ol>
       </div>

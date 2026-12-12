@@ -59,7 +59,7 @@ const split = s.consentContact.split(lang === 'hr' ? 'Politiku privatnosti' : 'P
   <button class="btn btn-primary btn-block" type="submit"><Icon name="mail" size={22} />{s.submitContact}</button>
 </form>
 <div class="form-success" id={sid} tabindex="-1" hidden role="status">
-  <div class="ok-ico"><Icon name="check" size={30} /></div>
+  <div class="ok-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
   <h3>{s.okContactTitle}</h3>
   <p>{s.okContactText}</p>
   {forms.provider === 'none' && <p class="test">{s.testNotice}</p>}

@@ -1,6 +1,7 @@
 ---
 import PostCover from './PostCover.astro';
 import Icon from './Icon.astro';
+import { blogTheme } from '@/data/categories';
 import { t } from '@/i18n/ui';
 import { itemUrl, type Lang } from '@/i18n/routes';
 import { formatDate, type Post } from '@/lib/content';
@@ -12,10 +13,10 @@ const href = itemUrl('blog', lang, d.slug);
 const H = headingLevel;
 const search = `${d.title} ${d.description} ${s.blogCategories[d.category]}`.toLowerCase();
 ---
-<article class="post card" data-category={d.category} data-search={search}>
-  <a href={href} tabindex="-1" aria-hidden="true" class="cover-link"><PostCover post={post} /></a>
+<article class="post card lift" data-category={d.category} data-search={search}>
+  <a href={href} tabindex="-1" aria-hidden="true" class="cover-link zoom"><PostCover post={post} /></a>
   <div class="body">
-    <span class="tag">{s.blogCategories[d.category]}</span>
+    <span class="tag cat" style={`--c:${blogTheme[d.category].fg};--cb:${blogTheme[d.category].bg}`}><Icon name={blogTheme[d.category].icon} size={16} />{s.blogCategories[d.category]}</span>
     <H class="title"><a href={href}>{d.title}</a></H>
     <p class="desc">{d.description}</p>
     <p class="meta">
@@ -26,8 +27,9 @@ const search = `${d.title} ${d.description} ${s.blogCategories[d.category]}`.toL
   </div>
 </article>
 <style>
-  .post { display: flex; flex-direction: column; padding: 0.75rem; transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
-  @media (hover: hover) and (pointer: fine) { .post:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); } }
+  .post { display: flex; flex-direction: column; padding: 0.75rem; }
+  .cover-link { display: block; border-radius: 14px; }
+  .cat { background: var(--cb); color: var(--c); }
   .body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1rem 0.75rem 0.5rem; flex: 1; }
   .title { font-size: 1.3rem; margin: 0; }
   .title a { color: var(--ink); text-decoration: none; }

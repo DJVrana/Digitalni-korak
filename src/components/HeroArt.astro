@@ -31,9 +31,8 @@ const p3 = person({ x: 0, y: 0, s: 0.78, skin: '#f3d0b5', hair: '#b6875a', shirt
   </defs>
 
   <path class="ha-blob" d="M92 84C160 18 300 6 420 40s176 132 156 248-96 196-232 214S96 478 48 380 24 150 92 84Z" fill="url(#ha-bg)" />
-  <!-- korak motiv u pozadini -->
-  <path d="M28 470h80v-44h80v-44" fill="none" stroke="#bcd6fa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
 
+  <g class="ha-device"><g class="ha-bob ha-bob-slow">
   <!-- laptop -->
   <g class="ha-laptop" filter="url(#ha-shadow)">
     <rect x="104" y="126" width="398" height="262" rx="18" fill="#0c2550" />
@@ -75,61 +74,63 @@ const p3 = person({ x: 0, y: 0, s: 0.78, skin: '#f3d0b5', hair: '#b6875a', shirt
     </g>
   </g>
 
-  <!-- poruka/chat – praktični primjer -->
-  <g class="ha-float" style="--i:0">
-    <g transform="translate(338 404)" filter="url(#ha-shadow)">
-      <rect width="232" height="86" rx="16" fill="#fff" />
-      <text x="16" y="28" font-family="var(--font-body)" font-size="13" font-weight="700" fill="#45577a">{L.you}</text>
-      <text x="16" y="48" font-family="var(--font-body)" font-size="14.5" fill="#0c2550">{L.q}</text>
-      <rect x="16" y="60" width="150" height="14" rx="7" fill="#e8f1fd" />
-      <text x="24" y="71" font-family="var(--font-body)" font-size="10.5" fill="#1546a0">{L.a}</text>
-    </g>
-  </g>
-
+  </g></g>
   <!-- plutajuće ikone -->
-  <g class="ha-float" style="--i:1">
+  <g class="ha-float" style="--i:0">
+    <g class="ha-bob">
     <g transform="translate(36 150)" filter="url(#ha-shadow)">
       <rect width="72" height="72" rx="18" fill="#fff" />
       <g transform="translate(18 18) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5Z" />
         <path d="M12.5 8.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#2f7ae5" stroke-width="1.2" />
       </g>
-    </g>
+    </g></g>
   </g>
-  <g class="ha-float" style="--i:2">
+  <g class="ha-float" style="--i:1">
+    <g class="ha-bob">
     <g transform="translate(48 250)" filter="url(#ha-shadow)">
       <rect width="64" height="64" rx="16" fill="#fff" />
       <g transform="translate(14 14) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="15" rx="2.5" /><path d="M3 8.5h18" /><path d="M13 12.2l6.2 2.3-2.7 1.1-1.1 2.7z" fill="#2f7ae5" />
       </g>
-    </g>
+    </g></g>
   </g>
-  <g class="ha-float" style="--i:3">
+  <g class="ha-float" style="--i:2">
+    <g class="ha-bob">
     <g transform="translate(470 56)" filter="url(#ha-shadow)">
       <rect width="84" height="84" rx="20" fill="#1546a0" />
       <text x="42" y="54" text-anchor="middle" font-family="var(--font-head)" font-weight="800" font-size="30" fill="#fff">AI</text>
       <g stroke="#8cbcff" stroke-width="3" stroke-linecap="round">
         <path d="M28 14v-6M42 14v-6M56 14v-6M28 76v-6M42 76v-6M56 76v-6" />
       </g>
-    </g>
+    </g></g>
   </g>
-  <g class="ha-float" style="--i:4">
+  <g class="ha-float" style="--i:3">
+    <g class="ha-bob">
     <g transform="translate(372 64)" filter="url(#ha-shadow)">
       <rect width="62" height="62" rx="16" fill="#fff" />
       <g transform="translate(13 13) scale(1.5)" fill="none" stroke="#1546a0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.3-1.6-1.3-2.9 0-1 .8-1.7 1.8-1.7h2.2a3.9 3.9 0 0 0 3.9-3.9C20.4 6.4 16.7 3.5 12 3.5Z" />
         <circle cx="7.6" cy="11" r="1.1" fill="#2f7ae5" /><circle cx="10" cy="7.4" r="1.1" fill="#2f7ae5" /><circle cx="14.6" cy="7.6" r="1.1" fill="#2f7ae5" />
       </g>
-    </g>
+    </g></g>
   </g>
 </svg>
 
 <style>
   .hero-art { width: 100%; height: auto; overflow: visible; }
+  .hero-art :global(.ha-bob), .ha-float, .ha-device { transform-box: fill-box; transform-origin: center; }
   @media (prefers-reduced-motion: no-preference) {
-    .ha-laptop { animation: ha-rise 700ms var(--ease-out) both; }
-    .ha-float { animation: ha-pop 560ms var(--ease-out) both; animation-delay: calc(320ms + var(--i) * 85ms); transform-box: fill-box; transform-origin: center; }
+    .ha-device { animation: ha-rise 800ms var(--ease-out) both; }
+    .ha-float { animation: ha-pop 600ms var(--ease-out) backwards; animation-delay: calc(450ms + var(--i) * 110ms); }
   }
-  @keyframes ha-rise { from { opacity: 0; transform: translateY(18px); } }
-  @keyframes ha-pop { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
+  /* Kontinuirano lebdenje – samo veći ekrani s mišem, bez "smanji animacije" */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (hover: hover) {
+    .ha-bob { animation: float-y 6.5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.3s); }
+    .ha-float:nth-of-type(2n) .ha-bob { animation-duration: 7.8s; }
+    .ha-bob-slow { animation-duration: 9s; animation-delay: 1.2s; }
+    :global(.ha-float) .ha-bob { animation-delay: calc(-1.7s * var(--i)); }
+  }
+  @keyframes ha-rise { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes ha-pop { from { opacity: 0; transform: translateY(12px) scale(0.9); } }
 </style>

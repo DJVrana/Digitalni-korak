@@ -1,0 +1,113 @@
+---
+/**
+ * "Sljedeće edukacije" – termini se upisuju u edukaciju (polje `sessions`: datum, vrijeme,
+ * slobodna mjesta). Bez upisanih termina prikazuje se poziv na prijavu – ništa se ne izmišlja.
+ */
+import Icon from './Icon.astro';
+import { copy } from '@/data/copy';
+import { t } from '@/i18n/ui';
+import { r, itemUrl, type Lang } from '@/i18n/routes';
+import { getUpcoming, formatPrice } from '@/lib/content';
+interface Props { lang: Lang; limit?: number; tint?: boolean }
+const { lang, limit = 6, tint = false } = Astro.props;
+const c = copy[lang].upcoming;
+const s = t(lang);
+const sessions = (await getUpcoming(lang)).slice(0, limit);
+const loc = lang === 'hr' ? 'hr-HR' : 'en-GB';
+const day = new Intl.DateTimeFormat(loc, { day: 'numeric' });
+const mon = new Intl.DateTimeFormat(loc, { month: 'short' });
+const wd = new Intl.DateTimeFormat(loc, { weekday: 'long' });
+---
+<section class:list={['section', 'upcoming', { 'section-tint': tint }]} id="termini">
+  <div class="wrap">
+    <div class="head-row">
+      <div class="section-head left" data-reveal>
+        <h2 class="stepped left">{c.title}</h2>
+        <p>{c.sub}</p>
+      </div>
+      {sessions.length > 0 && <a class="btn btn-soft" href={r('courses', lang)}>{c.all}</a>}
+    </div>
+
+    {sessions.length > 0 ? (
+      <ul class="list" data-reveal-group="70">
+        {sessions.map((x) => {
+          const d = x.course.data;
+          const full = x.seats === 0;
+          return (
+            <li class="ses card lift" data-date={x.iso}>
+              <div class="date">
+                <span class="dd">{day.format(x.date)}</span>
+                <span class="mm">{mon.format(x.date)}</span>
+              </div>
+              <div class="info">
+                <h3><a href={itemUrl('courses', lang, d.slug)}>{d.title}</a></h3>
+                <ul class="meta">
+                  <li><Icon name="calendar" size={18} />{wd.format(x.date)}, {x.time}</li>
+                  <li><Icon name="clock" size={18} />{s.course.duration(d.durationHours)}</li>
+                  <li><Icon name="video" size={18} />{s.course.online}</li>
+                  <li class:list={{ pending: d.price === null }}>{formatPrice(d.price, lang, s.course.pricePending)}</li>
+                </ul>
+                {x.note && <p class="note">{x.note}</p>}
+              </div>
+              <div class="act">
+                {x.seats !== null && <span class:list={['seats', { full }]}>{c.seats(x.seats)}</span>}
+                {full
+                  ? <span class="btn btn-sm btn-soft" aria-disabled="true">{c.full}</span>
+                  : <a class="btn btn-primary btn-sm" href={r('enrol', lang, `?izbor=e:${x.course.key}&termin=${x.iso}`)} aria-label={`${c.enrol}: ${d.title}, ${wd.format(x.date)} ${x.time}`}>{c.enrol}</a>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <div class="empty card" data-reveal>
+        <span class="e-ico pop"><Icon name="calendar" size={36} /></span>
+        <div class="e-txt">
+          <h3>{c.emptyTitle}</h3>
+          <p>{c.emptyText}</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={r('enrol', lang)}><Icon name="mail" size={22} />{c.emptyCta}</a>
+          <a class="btn btn-ghost" href={r('courses', lang)}>{c.all}</a>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // Termini koji su prošli od zadnje izgradnje stranice skrivaju se i bez ponovne objave.
+  const now = new Date().toISOString().slice(0, 16);
+  document.querySelectorAll<HTMLElement>('.ses[data-date]').forEach((el) => { if (el.dataset.date! < now) el.hidden = true; });
+</script>
+
+<style>
+  .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .head-row .section-head { margin-bottom: 0; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .ses { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; padding: 1rem 1.25rem; }
+  .date { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 18px; background: var(--blue); color: #fff; line-height: 1; }
+  .dd { font: 800 1.8rem var(--font-head); }
+  .mm { font-weight: 700; font-size: 0.95rem; text-transform: lowercase; opacity: .9; }
+  .info h3 { font-size: 1.2rem; margin: 0 0 0.35rem; }
+  .info h3 a { color: var(--ink); text-decoration: none; }
+  .info h3 a:hover { color: var(--blue); text-decoration: underline; }
+  .meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; color: var(--muted); font-weight: 700; font-size: 1rem; }
+  .meta li { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .meta :global(svg) { color: var(--accent); }
+  .meta .pending { color: var(--warn); }
+  .note { margin: 0.35rem 0 0; color: var(--muted); }
+  .act { display: grid; justify-items: end; gap: 0.45rem; }
+  .seats { font-weight: 700; color: var(--ok); font-size: 0.98rem; }
+  .seats.full { color: var(--err); }
+  .empty { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: center; padding: clamp(1.4rem, 3vw, 2rem); background: linear-gradient(120deg, #fff 40%, var(--sky)); }
+  .e-ico { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--blue); color: #fff; }
+  .e-txt h3 { margin: 0 0 0.3rem; }
+  .e-txt p { margin: 0; color: var(--muted); max-width: 52ch; }
+  @media (max-width: 860px) {
+    .ses { grid-template-columns: auto 1fr; }
+    .act { grid-column: 1 / -1; justify-items: stretch; grid-auto-flow: row; }
+    .act .btn { width: 100%; }
+    .empty { grid-template-columns: 1fr; }
+  }
+</style>

@@ -5,6 +5,9 @@ description: "From opening ChatGPT to your first useful answer, in six simple st
 date: "2026-11-20"
 category: "vodici"
 featured: true
+courses:
+  - "chatgpt-za-pocetnike"
+  - "chatgpt-za-svakodnevni-zivot"
 ---
 
 If you've never used ChatGPT, this guide is for you. You don't need any technical knowledge, just the ability to open a website.

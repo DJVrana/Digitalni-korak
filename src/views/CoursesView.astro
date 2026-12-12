@@ -4,6 +4,7 @@ import PageHero from '@/components/PageHero.astro';
 import CourseCard from '@/components/CourseCard.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import Icon from '@/components/Icon.astro';
+import Upcoming from '@/components/Upcoming.astro';
 import { copy } from '@/data/copy';
 import { categoryOrder } from '@/data/categories';
 import { t } from '@/i18n/ui';
@@ -47,7 +48,7 @@ const ld = {
 
       <p class="count" aria-live="polite" data-count data-tpl={JSON.stringify(Object.fromEntries(Array.from({ length: courses.length + 1 }, (_, n) => [n, s.filters.results(n)])))}>{s.filters.results(courses.length)}</p>
 
-      <div class="grid grid-3" data-list>
+      <div class="grid grid-3" data-list data-reveal-group="60">
         {courses.map((course) => <CourseCard course={course} lang={lang} headingLevel="h2" />)}
       </div>
       <div class="empty" data-empty hidden>
@@ -62,7 +63,8 @@ const ld = {
       </aside>
     </div>
   </section>
-  <CtaBand lang={lang} />
+  <Upcoming lang={lang} limit={12} tint />
+  <div class="section-tint"><CtaBand lang={lang} /></div>
 </Base>
 
 <script>

@@ -5,6 +5,9 @@ description: "What Claude Code is, what you need to get started, and what the pa
 date: "2026-11-30"
 category: "vodici"
 featured: true
+courses:
+  - "izrada-web-stranice-uz-claude-code"
+  - "uvod-u-claude-i-napredne-ai-alate"
 ---
 
 The site you are reading right now was built with the help of artificial intelligence. That doesn't mean a machine did everything. We decided on the content, the design and every change, and the AI wrote the code. That's exactly what working with Claude Code is like.

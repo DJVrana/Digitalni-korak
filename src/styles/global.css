@@ -456,22 +456,6 @@ a:hover {
   font-weight: 700;
 }
 
-/* ---------- Otkrivanje pri scrollanju (jednom, suptilno) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 520ms var(--ease-out),
-      transform 620ms var(--ease-out);
-    transition-delay: var(--d, 0ms);
-  }
-  .js [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Breadcrumbs */
 .crumbs {
   font-size: 1rem;

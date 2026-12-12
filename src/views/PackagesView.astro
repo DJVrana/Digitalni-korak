@@ -21,7 +21,7 @@ const used = courses.filter((co) => packages.some((p) => p.data.courses.includes
   <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: s.nav.packages }]} />
   <section class="section">
     <div class="wrap">
-      <div class="grid grid-3">{packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} headingLevel="h2" />)}</div>
+      <div class="grid grid-3" data-reveal-group="100">{packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} headingLevel="h2" />)}</div>
       <p class="value"><Icon name="checkCircle" size={24} />{s.pkg.value}</p>
     </div>
   </section>

@@ -46,6 +46,7 @@ collections:
       - { name: image, label: 'Naslovna fotografija (neobavezno – bez nje se prikazuje ilustracija)', widget: image, required: false, i18n: duplicate }
       - { name: imageAlt, label: Opis fotografije (za slabovidne), widget: string, required: false, i18n: true }
       - { name: featured, label: Preporučeni članak, widget: boolean, default: false, i18n: duplicate }
+      - { name: courses, label: 'Povezane edukacije (prikazuju se na kraju članka)', widget: relation, collection: courses, value_field: '{{slug}}', search_fields: [title], display_fields: [title], multiple: true, required: false, i18n: duplicate }
       - { name: seoTitle, label: 'SEO naslov (neobavezno)', widget: string, required: false, i18n: true }
       - { name: draft, label: Nacrt (ne prikazuje se na stranici), widget: boolean, default: false, i18n: duplicate }
       - { name: body, label: Tekst članka, widget: markdown, i18n: true }
@@ -95,6 +96,7 @@ collections:
         fields:
           - { name: date, label: Datum, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
           - { name: time, label: 'Vrijeme (npr. 18:00)', widget: string }
+          - { name: seats, label: 'Slobodna mjesta (prazno = ne prikazuj)', widget: number, value_type: int, required: false }
           - { name: note, label: Napomena, widget: string, required: false }
       - { name: draft, label: Nacrt, widget: boolean, default: false, i18n: duplicate }
       - { name: body, label: Opis edukacije, widget: markdown, i18n: true }

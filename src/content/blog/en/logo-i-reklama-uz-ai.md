@@ -5,6 +5,8 @@ description: "How to describe a logo or poster to an AI tool, how to choose the 
 date: "2026-11-23"
 category: "ai-alati"
 featured: false
+courses:
+  - "ai-alati-za-dizajn-i-kreativnost"
 ---
 
 AI image tools can produce dozens of options in seconds. The trouble is that most people don't know how to guide them, so they end up with something generic. Here's how to get a better result.

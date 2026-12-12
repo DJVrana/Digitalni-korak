@@ -72,3 +72,32 @@ export function formatPrice(price: number | null, lang: Lang, pending: string) {
     maximumFractionDigits: price % 1 === 0 ? 0 : 2,
   }).format(price);
 }
+
+export interface UpcomingSession {
+  course: Course;
+  date: Date;
+  time: string;
+  seats: number | null;
+  note?: string;
+  iso: string;
+}
+
+/** Svi budući termini svih edukacija, od najbližeg. Termini se upisuju u edukaciju (polje `sessions`). */
+export async function getUpcoming(lang: Lang): Promise<UpcomingSession[]> {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const courses = await getCourses(lang);
+  return courses
+    .flatMap((course) =>
+      course.data.sessions.map((s) => ({
+        course,
+        date: s.date,
+        time: s.time,
+        seats: s.seats ?? null,
+        note: s.note,
+        iso: `${s.date.toISOString().slice(0, 10)}T${s.time}`,
+      })),
+    )
+    .filter((s) => s.date >= today)
+    .sort((a, b) => a.iso.localeCompare(b.iso));
+}

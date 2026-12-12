@@ -1,0 +1,23 @@
+---
+/** Brojači – isključivo stvarni podaci izračunati iz sadržaja stranice. */
+import { copy } from '@/data/copy';
+import type { Lang } from '@/i18n/routes';
+interface Props { lang: Lang; values: Record<string, number> }
+const { lang, values } = Astro.props;
+const items = copy[lang].stats.filter(([k]) => values[k] > 0);
+---
+<ul class="stats" data-reveal-group="80">
+  {items.map(([k, label]) => (
+    <li>
+      <span class="num" data-count={values[k]}>{values[k]}</span>
+      <span class="lbl">{label}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .stats { list-style: none; margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  li { display: grid; justify-items: center; gap: 0.2rem; padding: 1.2rem 0.75rem; border-radius: 20px; background: var(--mist); text-align: center; }
+  .num { font: 800 clamp(2.2rem, 4vw, 3rem) / 1 var(--font-head); color: var(--blue); font-variant-numeric: tabular-nums; }
+  .lbl { color: var(--muted); font-weight: 700; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+</style>

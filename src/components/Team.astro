@@ -1,0 +1,69 @@
+---
+import Icon from './Icon.astro';
+import { team } from '@/data/team';
+import { copy } from '@/data/copy';
+import { isLaunch } from '@/config/site';
+import { url, type Lang } from '@/i18n/routes';
+interface Props { lang: Lang; tint?: boolean }
+const { lang, tint = false } = Astro.props;
+const c = copy[lang].team;
+const show = team.length > 0 || !isLaunch;
+const placeholders = 3;
+---
+{show && (
+  <section class:list={['section', 'team', { 'section-tint': tint }]} id="tim">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2 class="stepped">{c.title}</h2>
+        <p>{c.sub}</p>
+      </div>
+      <div class="grid grid-3" data-reveal-group="90">
+        {team.length > 0
+          ? team.map((p) => (
+              <article class="person card lift">
+                <div class="ph-wrap zoom">
+                  {p.photo
+                    ? <img src={url(p.photo)} alt={p.name} loading="lazy" decoding="async" width="480" height="480" />
+                    : <div class="silhouette"><Icon name="user" size={72} /></div>}
+                </div>
+                <div class="pb">
+                  <h3>{p.name}</h3>
+                  <p class="role">{p.role[lang]}</p>
+                  <p class="bio">{p.bio[lang]}</p>
+                  <p class="exp-t">{c.expertise}</p>
+                  <ul class="exp">{p.expertise[lang].map((e) => <li>{e}</li>)}</ul>
+                </div>
+              </article>
+            ))
+          : Array.from({ length: placeholders }, () => (
+              <article class="person card placeholder">
+                <div class="ph-wrap"><div class="silhouette"><Icon name="user" size={72} /></div></div>
+                <div class="pb">
+                  <h3><span class="ph">{c.phName}</span></h3>
+                  <p class="role"><span class="ph">{c.phRole}</span></p>
+                  <p class="bio">{c.phBio}</p>
+                  <p class="exp-t">{c.expertise}</p>
+                  <ul class="exp"><li>{c.phSkill}</li><li>{c.phSkill}</li></ul>
+                </div>
+              </article>
+            ))}
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .person { overflow: hidden; display: flex; flex-direction: column; }
+  .ph-wrap { aspect-ratio: 1 / 1; background: linear-gradient(160deg, var(--sky), var(--mist)); }
+  .ph-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .silhouette { width: 100%; height: 100%; display: grid; place-items: center; color: #a9c3e6; }
+  .pb { padding: 1.25rem 1.4rem 1.4rem; display: grid; gap: 0.35rem; }
+  .pb h3 { margin: 0; font-size: 1.3rem; }
+  .role { margin: 0; color: var(--blue); font-weight: 700; }
+  .bio { margin: 0.25rem 0 0.4rem; color: var(--muted); }
+  .exp-t { margin: 0; font-weight: 700; color: var(--ink); font-size: 0.95rem; }
+  .exp { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .exp li { padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--sky); color: var(--ink-2); font-weight: 700; font-size: 0.92rem; }
+  @media (max-width: 600px) { .ph-wrap { aspect-ratio: 16 / 9; } }
+  .placeholder { border-style: dashed; border-width: 2px; box-shadow: none; }
+  .placeholder .exp li { background: var(--warn-bg); color: var(--warn); }
+</style>

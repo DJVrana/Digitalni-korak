@@ -5,6 +5,9 @@ description: "Što je Claude Code, što vam treba za početak i kako izgleda put
 date: "2026-11-30"
 category: "vodici"
 featured: true
+courses:
+  - "izrada-web-stranice-uz-claude-code"
+  - "uvod-u-claude-i-napredne-ai-alate"
 ---
 
 Ova stranica koju upravo čitate izrađena je uz pomoć umjetne inteligencije. To ne znači da je sve napravio stroj. Mi smo odlučivali o sadržaju, izgledu i svakoj promjeni, a AI je pisao kod. Upravo tako izgleda rad s alatom Claude Code.

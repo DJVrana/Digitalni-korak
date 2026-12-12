@@ -5,6 +5,8 @@ description: "Kako opisati logo ili plakat AI alatu, kako odabrati najbolji prij
 date: "2026-11-23"
 category: "ai-alati"
 featured: false
+courses:
+  - "ai-alati-za-dizajn-i-kreativnost"
 ---
 
 Alati za izradu slika uz umjetnu inteligenciju mogu u nekoliko sekundi napraviti desetke prijedloga. Problem je što većina ljudi ne zna kako ih uputiti, pa dobije nešto generičko. Evo kako do boljeg rezultata.

@@ -5,6 +5,9 @@ description: "Kratak pregled pet alata za pisanje, dizajn i organizaciju, s prim
 date: "2026-11-26"
 category: "ai-za-poduzetnike"
 featured: false
+courses:
+  - "chatgpt-za-obrtnike-i-poduzetnike"
+  - "ai-alati-za-dizajn-i-kreativnost"
 ---
 
 Ne trebate deset aplikacija. Za većinu malih obrta dovoljno je znati pet alata i za što koristiti svaki od njih. Napomena: ovo nisu plaćene preporuke i ne dobivamo proviziju. Mogućnosti i cijene alata često se mijenjaju, pa ih provjerite prije odluke.

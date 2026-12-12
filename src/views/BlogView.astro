@@ -8,6 +8,7 @@ import { copy } from '@/data/copy';
 import { t } from '@/i18n/ui';
 import { r, routeAlternates, type Lang } from '@/i18n/routes';
 import { getPosts } from '@/lib/content';
+import { blogTheme } from '@/data/categories';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -31,19 +32,19 @@ const counts = Object.fromEntries(cats.map((k) => [k, posts.filter((p) => p.data
     <div class="wrap">
       <div class="chips" role="group" aria-label={lang === 'hr' ? 'Kategorije' : 'Categories'}>
         <button type="button" class="chip" data-cat="" aria-pressed="true">{s.blog.all} <span>{posts.length}</span></button>
-        {cats.map((k) => <button type="button" class="chip" data-cat={k} aria-pressed="false">{s.blogCategories[k]} <span>{counts[k]}</span></button>)}
+        {cats.map((k) => <button type="button" class="chip" data-cat={k} aria-pressed="false" style={`--c:${blogTheme[k].fg};--cb:${blogTheme[k].bg}`}><Icon name={blogTheme[k].icon} size={18} />{s.blogCategories[k]} <span>{counts[k]}</span></button>)}
       </div>
 
       {featured.length > 0 && (
         <div class="featured" data-featured>
           <h2 class="stepped left">{s.blog.featured}</h2>
-          <div class="grid grid-3">{featured.map((p) => <PostCard post={p} lang={lang} />)}</div>
+          <div class="grid grid-3" data-reveal-group="90">{featured.map((p) => <PostCard post={p} lang={lang} />)}</div>
         </div>
       )}
 
       <h2 class="stepped left" data-list-title data-default={s.blog.latest}>{s.blog.latest}</h2>
       <p class="visually-hidden" aria-live="polite" data-live></p>
-      <div class="grid grid-3" data-list>{posts.map((p) => <PostCard post={p} lang={lang} />)}</div>
+      <div class="grid grid-3" data-list data-reveal-group="60">{posts.map((p) => <PostCard post={p} lang={lang} />)}</div>
       <p class="empty" data-empty hidden>{s.blog.empty}</p>
     </div>
   </section>
@@ -92,13 +93,16 @@ const counts = Object.fromEntries(cats.map((k) => [k, posts.filter((p) => p.data
   .blog { padding-top: clamp(2rem, 5vw, 3rem); }
   .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
   .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
     min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 2px solid var(--line); background: #fff;
     font: 700 1rem var(--font-body); color: var(--ink-2); cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
   }
   .chip span { font-weight: 400; opacity: 0.75; margin-left: 0.2rem; }
   .chip:active { transform: scale(0.97); }
   .chip:hover { border-color: #9fbbe2; }
+  .chip :global(svg) { color: var(--c, var(--blue)); }
   .chip[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .chip[aria-pressed='true'] :global(svg) { color: #fff; }
   .featured { margin-bottom: 3.5rem; }
   h2 { font-size: clamp(1.6rem, 2.8vw, 2rem); }
   .empty { text-align: center; padding: 2.5rem 1rem; background: var(--mist); border-radius: var(--r-card); font-weight: 700; }

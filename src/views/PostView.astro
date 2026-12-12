@@ -5,10 +5,11 @@ import PostCard from '@/components/PostCard.astro';
 import Share from '@/components/Share.astro';
 import Icon from '@/components/Icon.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import CourseCard from '@/components/CourseCard.astro';
 import { render } from 'astro:content';
 import { t } from '@/i18n/ui';
 import { r, url, type Lang } from '@/i18n/routes';
-import { alternatesFor, formatDate, getPosts, type Post } from '@/lib/content';
+import { alternatesFor, formatDate, getPosts, getCourses, type Post } from '@/lib/content';
 import { site } from '@/config/site';
 
 interface Props { lang: Lang; post: Post }
@@ -19,6 +20,11 @@ const { Content } = await render(post);
 const all = await getPosts(lang);
 const related = [...all.filter((p) => p.key !== post.key && p.data.category === d.category), ...all.filter((p) => p.key !== post.key && p.data.category !== d.category)].slice(0, 3);
 const alternates = await alternatesFor('blog', post.key);
+const allCourses = await getCourses(lang);
+const relCourses = d.courses.map((k) => allCourses.find((c) => c.key === k)).filter(Boolean).slice(0, 2) as typeof allCourses;
+const learnLive = lang === 'hr'
+  ? { title: 'Naučite to uživo, uz predavača', text: 'Ove teme radimo korak po korak na online edukacijama od dva sata. Pitanja su dobrodošla.' }
+  : { title: 'Learn it live, with a trainer', text: 'We cover these topics step by step in two-hour online courses. Questions are welcome.' };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
@@ -53,7 +59,7 @@ const ld = {
         </p>
       </div>
     </header>
-    <div class="wrap-narrow cover-wrap"><PostCover post={post} large eager /></div>
+    <div class="wrap-narrow cover-wrap" data-reveal="clip"><PostCover post={post} large eager /></div>
     <div class="wrap-narrow body">
       <div class="prose"><Content /></div>
       <div class="foot">
@@ -63,10 +69,28 @@ const ld = {
     </div>
   </article>
 
+  {relCourses.length > 0 && (
+    <section class="section learn-live">
+      <div class="wrap ll-grid">
+        <div data-reveal>
+          <h2 class="stepped left">{learnLive.title}</h2>
+          <p class="lead">{learnLive.text}</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href={r('enrol', lang, `?izbor=e:${relCourses[0].key}`)}><Icon name="calendar" size={22} />{s.course.enrol}</a>
+            <a class="btn btn-ghost" href={r('courses', lang)}>{s.course.all}</a>
+          </div>
+        </div>
+        <div class="grid ll-cards" data-reveal-group="90">
+          {relCourses.map((c) => <CourseCard course={c} lang={lang} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
   <section class="section section-tint">
     <div class="wrap">
       <h2 class="stepped left">{s.blog.related}</h2>
-      <div class="grid grid-3">{related.map((p) => <PostCard post={p} lang={lang} />)}</div>
+      <div class="grid grid-3" data-reveal-group="90">{related.map((p) => <PostCard post={p} lang={lang} />)}</div>
     </div>
   </section>
   <div class="section-tint"><CtaBand lang={lang} /></div>
@@ -77,7 +101,12 @@ const ld = {
   .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--muted); font-weight: 700; margin: 1.25rem 0 0; }
   .meta span { display: inline-flex; align-items: center; gap: 0.4rem; }
   .cover-wrap { margin-bottom: clamp(2rem, 5vw, 3rem); }
-  .body { padding-bottom: var(--section); }
+  .body { padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .learn-live { background: linear-gradient(180deg, #fff, var(--mist)); padding-top: clamp(2rem, 5vw, 3rem); }
+  .ll-grid { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .ll-grid .lead { margin-bottom: 1.5rem; }
+  .ll-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  @media (max-width: 900px) { .ll-grid { grid-template-columns: 1fr; } }
   .prose { max-width: 68ch; }
   .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
 </style>

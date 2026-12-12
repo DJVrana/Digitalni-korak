@@ -8,11 +8,18 @@ const steps = Array.from({ length: count }, (_, i) => {
   const h = 26 + (i * (H - 34)) / Math.max(1, count - 1);
   return { x: i * (w + gap), y: H - h, h };
 });
-const fill = featured ? ['#8cbcff', '#ffffff'] : ['#2f7ae5', '#1546a0'];
+const fill = ['#2f7ae5', '#1546a0'];
 ---
 <svg viewBox={`0 0 ${W} ${H}`} class="steps-art" aria-hidden="true">
   {steps.map((s, i) => (
-    <rect x={s.x} y={s.y} width={w} height={s.h} rx="8" fill={i === steps.length - 1 ? fill[1] : fill[0]} opacity={0.35 + (0.65 * (i + 1)) / steps.length} />
+    <rect class="st" style={`--si:${i}`} x={s.x} y={s.y} width={w} height={s.h} rx="8" fill={i === steps.length - 1 ? fill[1] : fill[0]} opacity={0.35 + (0.65 * (i + 1)) / steps.length} />
   ))}
 </svg>
-<style>.steps-art { width: 100%; height: auto; }</style>
+<style>
+  .steps-art { width: 100%; height: auto; }
+  .st { transform-box: fill-box; transform-origin: bottom; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js [data-reveal]) .st { transform: scaleY(0.15); transition: transform 700ms var(--ease-out); transition-delay: calc(var(--d, 0ms) + 200ms + var(--si) * 90ms); }
+    :global(.js [data-reveal].is-in) .st { transform: none; }
+  }
+</style>

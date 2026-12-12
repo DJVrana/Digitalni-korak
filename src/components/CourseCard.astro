@@ -12,9 +12,9 @@ const d = course.data;
 const href = itemUrl('courses', lang, d.slug);
 const H = headingLevel;
 ---
-<article class="course card" data-category={d.category} data-level={d.level}>
+<article class="course card lift" data-category={d.category} data-level={d.level}>
   <div class="head">
-    <span class="ico"><Icon name={categoryIcon[d.category]} size={28} /></span>
+    <span class="ico ico-anim pop"><Icon name={categoryIcon[d.category]} size={28} /></span>
     <span class:list={['level', `lv-${d.level}`]}>
       <Icon name="signal" size={18} />{s.levels[d.level]}
     </span>
@@ -35,10 +35,6 @@ const H = headingLevel;
 <style>
   .course {
     position: relative; display: flex; flex-direction: column; gap: 0.85rem; padding: 1.5rem 1.5rem 1.35rem;
-    transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .course:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); border-color: var(--sky-2); }
   }
   .head { display: flex; justify-content: space-between; align-items: center; }
   .ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--sky); color: var(--blue); }

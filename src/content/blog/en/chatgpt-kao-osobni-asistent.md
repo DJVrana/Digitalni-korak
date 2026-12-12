@@ -5,6 +5,9 @@ description: "How to tell ChatGPT who you are and what you need, so it answers l
 date: "2026-12-07"
 category: "chatgpt-savjeti"
 featured: false
+courses:
+  - "chatgpt-za-svakodnevni-zivot"
+  - "chatgpt-napredne-mogucnosti"
 ---
 
 The biggest difference between occasional and effective use of ChatGPT is how much you tell it about yourself and the task. An office assistant couldn't write a good letter without knowing who it's for. The same applies here.

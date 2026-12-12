@@ -16,13 +16,13 @@ const c = copy[lang].why;
       <ul class="list">
         {c.items.map(([icon, title, text], i) => (
           <li data-reveal style={`--d:${i * 50}ms`}>
-            <span class="ico"><Icon name={icon as any} size={26} /></span>
+            <span class="ico pop"><Icon name={icon as any} size={26} /></span>
             <div><h3>{title}</h3><p>{text}</p></div>
           </li>
         ))}
       </ul>
     </div>
-    <div class="media" data-reveal>
+    <div class="media" data-reveal="clip">
       <PhotoSlot src={site.photos.whyUs} alt={lang === 'hr' ? 'Starije osobe zajedno uče koristiti laptop' : 'Older people learning to use a laptop together'}>
         <LearnersArt lang={lang} />
       </PhotoSlot>
