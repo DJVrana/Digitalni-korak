@@ -13,4 +13,4 @@ order: 10
 price: null
 ---
 
-Tri edukacije koje se nadovezuju jedna na drugu: prvo upoznajete ChatGPT, zatim ga koristite kod kuće, a na kraju za pisanje poruka i e-mailova. Najbolje je proći ih redom, u razmaku od tjedan ili dva, kako biste između edukacija stigli isprobati naučeno.
+Tri modula koja se nadovezuju jedan na drugi: prvo upoznajete ChatGPT, zatim ga koristite kod kuće, a na kraju za pisanje poruka i e-mailova. Najbolje je proći ih redom, u razmaku od tjedan ili dva, kako biste između modula stigli isprobati naučeno.

@@ -5,11 +5,11 @@ import PostCard from '@/components/PostCard.astro';
 import Share from '@/components/Share.astro';
 import Icon from '@/components/Icon.astro';
 import CtaBand from '@/components/CtaBand.astro';
-import CourseCard from '@/components/CourseCard.astro';
+import PackageCard from '@/components/PackageCard.astro';
 import { render } from 'astro:content';
 import { t } from '@/i18n/ui';
 import { r, url, type Lang } from '@/i18n/routes';
-import { alternatesFor, formatDate, getPosts, getCourses, type Post } from '@/lib/content';
+import { alternatesFor, formatDate, getPosts, getCourses, getPackages, type Post } from '@/lib/content';
 import { site } from '@/config/site';
 
 interface Props { lang: Lang; post: Post }
@@ -21,10 +21,15 @@ const all = await getPosts(lang);
 const related = [...all.filter((p) => p.key !== post.key && p.data.category === d.category), ...all.filter((p) => p.key !== post.key && p.data.category !== d.category)].slice(0, 3);
 const alternates = await alternatesFor('blog', post.key);
 const allCourses = await getCourses(lang);
-const relCourses = d.courses.map((k) => allCourses.find((c) => c.key === k)).filter(Boolean).slice(0, 2) as typeof allCourses;
+// Preporučuju se edukacije koje sadrže module povezane s člankom (polje `courses`), najprije one s najviše poklapanja.
+const matches = (p: { data: { courses: string[] } }) => p.data.courses.filter((k) => d.courses.includes(k)).length;
+const relPackages = (await getPackages(lang))
+  .filter((p) => matches(p) > 0)
+  .sort((a, b) => matches(b) - matches(a))
+  .slice(0, 2);
 const learnLive = lang === 'hr'
-  ? { title: 'Naučite to uživo, uz predavača', text: 'Ove teme radimo korak po korak na online edukacijama od dva sata. Pitanja su dobrodošla.' }
-  : { title: 'Learn it live, with a trainer', text: 'We cover these topics step by step in two-hour online courses. Questions are welcome.' };
+  ? { title: 'Naučite to uživo, uz predavača', text: 'Ove teme radimo korak po korak na online edukacijama, u modulima od dva sata. Pitanja su dobrodošla.' }
+  : { title: 'Learn it live, with a trainer', text: 'We cover these topics step by step in our online courses, in two-hour modules. Questions are welcome.' };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
@@ -69,19 +74,19 @@ const ld = {
     </div>
   </article>
 
-  {relCourses.length > 0 && (
+  {relPackages.length > 0 && (
     <section class="section learn-live">
       <div class="wrap ll-grid">
         <div data-reveal>
           <h2 class="stepped left">{learnLive.title}</h2>
           <p class="lead">{learnLive.text}</p>
           <div class="btn-row">
-            <a class="btn btn-primary" href={r('enrol', lang, `?izbor=e:${relCourses[0].key}`)}><Icon name="calendar" size={22} />{s.course.enrol}</a>
-            <a class="btn btn-ghost" href={r('courses', lang)}>{s.course.all}</a>
+            <a class="btn btn-primary" href={r('enrol', lang, `?izbor=p:${relPackages[0].key}`)}><Icon name="calendar" size={22} />{s.course.enrol}</a>
+            <a class="btn btn-ghost" href={r('packages', lang)}>{s.pkg.all}</a>
           </div>
         </div>
         <div class="grid ll-cards" data-reveal-group="90">
-          {relCourses.map((c) => <CourseCard course={c} lang={lang} />)}
+          {relPackages.map((p) => <PackageCard pkg={p} courses={allCourses} lang={lang} />)}
         </div>
       </div>
     </section>

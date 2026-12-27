@@ -7,7 +7,7 @@ import { render } from 'astro:content';
 import { t } from '@/i18n/ui';
 import { r, itemUrl, type Lang } from '@/i18n/routes';
 import { categoryIcon } from '@/data/categories';
-import { alternatesFor, formatPrice, getCourses, getPackages, type Pkg, type Course } from '@/lib/content';
+import { alternatesFor, formatPrice, getCourses, getPackages, modulesOf, type Pkg } from '@/lib/content';
 
 interface Props { lang: Lang; pkg: Pkg }
 const { lang, pkg } = Astro.props;
@@ -16,7 +16,7 @@ const d = pkg.data;
 const { Content } = await render(pkg);
 const courses = await getCourses(lang);
 const packages = await getPackages(lang);
-const included = d.courses.map((k) => courses.find((c) => c.key === k)).filter(Boolean) as Course[];
+const included = modulesOf(pkg, courses);
 const hours = included.reduce((n, c) => n + c.data.durationHours, 0);
 const others = packages.filter((p) => p.key !== pkg.key);
 const alternates = await alternatesFor('packages', pkg.key);
@@ -59,7 +59,6 @@ const alternates = await alternatesFor('packages', pkg.key);
           <h3><Icon name="users" size={26} />{s.course.forWhom}</h3>
           <p>{d.audience}</p>
         </div>
-        <p class="value"><Icon name="checkCircle" size={24} />{s.pkg.value}</p>
       </div>
       <div>
         <h2 class="stepped left">{s.pkg.includes}</h2>
@@ -70,7 +69,7 @@ const alternates = await alternatesFor('packages', pkg.key);
               <div class="pc card">
                 <span class="pc-ico"><Icon name={categoryIcon[c.data.category]} size={24} /></span>
                 <div>
-                  <h3><a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a></h3>
+                  <h3>{c.data.title}</h3>
                   <p>{c.data.summary}</p>
                   <p class="pc-meta">{s.course.duration(c.data.durationHours)}, {s.levels[c.data.level].toLowerCase()}</p>
                 </div>
@@ -86,17 +85,17 @@ const alternates = await alternatesFor('packages', pkg.key);
     <div class="wrap-narrow">
       <h2 class="stepped left">{s.pkg.enrol}: {d.title}</h2>
       <div class="form-card card">
-        <EnrolForm lang={lang} courses={courses} packages={packages} preselect={`p:${pkg.key}`} id="p-enrol" />
+        <EnrolForm lang={lang} packages={packages} preselect={`p:${pkg.key}`} id="p-enrol" />
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap others">
-      <h2 class="stepped left">{lang === 'hr' ? 'Ostali paketi' : 'Other packages'}</h2>
+      <h2 class="stepped left">{s.pkg.others}</h2>
       <ul>
         {others.map((p) => <li><a class="btn btn-soft" href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></li>)}
-        <li><a class="btn btn-ghost" href={r('packages', lang)}>{lang === 'hr' ? 'Usporedi pakete' : 'Compare packages'}</a></li>
+        <li><a class="btn btn-ghost" href={r('packages', lang)}>{s.pkg.compare}</a></li>
       </ul>
     </div>
   </section>
@@ -118,7 +117,6 @@ const alternates = await alternatesFor('packages', pkg.key);
   .audience h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; }
   .audience h3 :global(svg) { color: var(--blue); }
   .audience p { margin: 0; }
-  .value { display: flex; gap: 0.6rem; align-items: center; font-weight: 700; color: var(--ok); margin-top: 1.5rem; }
   .path { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; position: relative; }
   .path li { display: grid; grid-template-columns: 44px 1fr; gap: 0.9rem; align-items: start; position: relative; }
   .path li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 46px; bottom: -14px; width: 2px; background: var(--sky-2); }
@@ -126,8 +124,6 @@ const alternates = await alternatesFor('packages', pkg.key);
   .pc { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; }
   .pc-ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--sky); color: var(--blue); }
   .pc h3 { font-size: 1.15rem; margin: 0 0 0.25rem; }
-  .pc h3 a { color: var(--ink); text-decoration: none; }
-  .pc h3 a:hover { color: var(--blue); text-decoration: underline; }
   .pc p { margin: 0; color: var(--muted); font-size: 1.02rem; }
   .pc .pc-meta { margin-top: 0.4rem; font-weight: 700; color: var(--ink-2); }
   .form-card { padding: clamp(1.25rem, 4vw, 2.25rem); }

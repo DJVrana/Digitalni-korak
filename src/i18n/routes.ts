@@ -6,8 +6,8 @@ export const defaultLang: Lang = 'hr';
 export const routes = {
   home: { hr: '/', en: '/en/' },
   about: { hr: '/o-nama/', en: '/en/about/' },
-  courses: { hr: '/edukacije/', en: '/en/courses/' },
-  packages: { hr: '/paketi/', en: '/en/packages/' },
+  // "Edukacije" (u kodu kolekcija `packages`) – svaka se sastoji od više modula.
+  packages: { hr: '/edukacije/', en: '/en/courses/' },
   blog: { hr: '/blog/', en: '/en/blog/' },
   how: { hr: '/kako-funkcionira/', en: '/en/how-it-works/' },
   faq: { hr: '/cesta-pitanja/', en: '/en/faq/' },
@@ -31,8 +31,7 @@ export function r(key: RouteKey, lang: Lang, suffix = ''): string {
 
 /** Putanje za podstranice kolekcija. */
 export const collectionBase = {
-  courses: { hr: '/edukacije/', en: '/en/courses/' },
-  packages: { hr: '/paketi/', en: '/en/packages/' },
+  packages: { hr: '/edukacije/', en: '/en/courses/' },
   blog: { hr: '/blog/', en: '/en/blog/' },
 } as const;
 

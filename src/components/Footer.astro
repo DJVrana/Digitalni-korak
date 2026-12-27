@@ -5,18 +5,17 @@ import Newsletter from './Newsletter.astro';
 import { t } from '@/i18n/ui';
 import { r, itemUrl, type Lang } from '@/i18n/routes';
 import { site } from '@/config/site';
-import { getCourses, getPackages, getPosts } from '@/lib/content';
+import { getPackages, getPosts } from '@/lib/content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang);
 const year = new Date().getFullYear();
-const courses = (await getCourses(lang)).slice(0, 5);
 const packages = await getPackages(lang);
 const posts = (await getPosts(lang)).slice(0, 3);
 const L = lang === 'hr'
-  ? { nav: 'Navigacija', courses: 'Edukacije', packages: 'Paketi', blog: 'Blog', contact: 'Kontakt', all: 'Sve edukacije', faq: 'Česta pitanja', privacy: 'Politika privatnosti', social: 'Društvene mreže' }
-  : { nav: 'Navigation', courses: 'Courses', packages: 'Packages', blog: 'Blog', contact: 'Contact', all: 'All courses', faq: 'FAQ', privacy: 'Privacy policy', social: 'Social media' };
+  ? { nav: 'Navigacija', blog: 'Blog', faq: 'Česta pitanja', privacy: 'Politika privatnosti', social: 'Društvene mreže' }
+  : { nav: 'Navigation', blog: 'Blog', faq: 'FAQ', privacy: 'Privacy policy', social: 'Social media' };
 const socials = [
   ['facebook', 'Facebook', site.social.facebook],
   ['instagram', 'Instagram', site.social.instagram],
@@ -59,26 +58,20 @@ const socials = [
       </ul>
     </nav>
 
-    <nav aria-label={L.courses}>
-      <h2>{L.courses}</h2>
+    <nav aria-label={s.nav.packages}>
+      <h2>{s.nav.packages}</h2>
       <ul>
-        {courses.map((c) => <li><a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a></li>)}
-        <li><a class="more" href={r('courses', lang)}>{L.all}</a></li>
+        {packages.map((p) => <li><a href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></li>)}
+        <li><a class="more" href={r('packages', lang)}>{s.pkg.all}</a></li>
       </ul>
     </nav>
 
-    <div class="stack">
-      <nav aria-label={L.packages}>
-        <h2>{L.packages}</h2>
-        <ul>{packages.map((p) => <li><a href={itemUrl('packages', lang, p.data.slug)}>{p.data.title}</a></li>)}</ul>
-      </nav>
-      <nav aria-label={L.blog}>
-        <h2>{L.blog}</h2>
-        <ul>
-          {posts.map((p) => <li><a href={itemUrl('blog', lang, p.data.slug)}>{p.data.title}</a></li>)}
-        </ul>
-      </nav>
-    </div>
+    <nav aria-label={L.blog}>
+      <h2>{L.blog}</h2>
+      <ul>
+        {posts.map((p) => <li><a href={itemUrl('blog', lang, p.data.slug)}>{p.data.title}</a></li>)}
+      </ul>
+    </nav>
   </div>
   <div class="wrap bottom">
     <p>
@@ -104,7 +97,6 @@ const socials = [
   a { color: #e6eefb; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; line-height: 1.3; }
   a:hover { color: #fff; text-decoration: underline; }
   .more { color: #8cbcff; font-weight: 700; }
-  .stack { display: grid; gap: 1.75rem; align-content: start; }
   .contact li { display: flex; align-items: center; gap: 0.7rem; }
   .contact :global(svg) { color: #8cbcff; flex: none; }
   .social { display: flex; gap: 0.55rem; margin-top: 1.25rem; }

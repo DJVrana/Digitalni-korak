@@ -15,4 +15,4 @@ order: 30
 price: null
 ---
 
-Najopsežniji paket: pet edukacija koje pokrivaju napredni rad s ChatGPT-om, Claude i druge alate, izradu web stranice, dizajn i automatizaciju. Namijenjen je onima koji žele samostalno birati i kombinirati alate, a ne samo slijediti upute.
+Najopsežnija edukacija: pet modula koji pokrivaju napredni rad s ChatGPT-om, Claude i druge alate, izradu web stranice, dizajn i automatizaciju. Namijenjena je onima koji žele samostalno birati i kombinirati alate, a ne samo slijediti upute.

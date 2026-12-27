@@ -13,4 +13,4 @@ order: 20
 price: null
 ---
 
-The package covers three things every small business needs: writing (quotes, replies, posts), a website and visual material. Afterwards you can prepare all of it yourself, faster and without paying someone for every small job.
+This course covers three things every small business needs: writing (quotes, replies, posts), a website and visual material. Afterwards you can prepare all of it yourself, faster and without paying someone for every small job.

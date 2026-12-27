@@ -1,7 +1,7 @@
 ---
 /**
- * "Sljedeće edukacije" – termini se upisuju u edukaciju (polje `sessions`: datum, vrijeme,
- * slobodna mjesta). Bez upisanih termina prikazuje se poziv na prijavu – ništa se ne izmišlja.
+ * "Sljedeće edukacije" – termini se upisuju u edukaciju (src/content/packages, polje `sessions`:
+ * datum početka, vrijeme, slobodna mjesta). Bez upisanih termina prikazuje se poziv na prijavu – ništa se ne izmišlja.
  */
 import Icon from './Icon.astro';
 import { copy } from '@/data/copy';
@@ -25,13 +25,13 @@ const wd = new Intl.DateTimeFormat(loc, { weekday: 'long' });
         <h2 class="stepped left">{c.title}</h2>
         <p>{c.sub}</p>
       </div>
-      {sessions.length > 0 && <a class="btn btn-soft" href={r('courses', lang)}>{c.all}</a>}
+      {sessions.length > 0 && <a class="btn btn-soft" href={r('packages', lang)}>{c.all}</a>}
     </div>
 
     {sessions.length > 0 ? (
       <ul class="list" data-reveal-group="70">
         {sessions.map((x) => {
-          const d = x.course.data;
+          const d = x.pkg.data;
           const full = x.seats === 0;
           return (
             <li class="ses card lift" data-date={x.iso}>
@@ -40,10 +40,10 @@ const wd = new Intl.DateTimeFormat(loc, { weekday: 'long' });
                 <span class="mm">{mon.format(x.date)}</span>
               </div>
               <div class="info">
-                <h3><a href={itemUrl('courses', lang, d.slug)}>{d.title}</a></h3>
+                <h3><a href={itemUrl('packages', lang, d.slug)}>{d.title}</a></h3>
                 <ul class="meta">
                   <li><Icon name="calendar" size={18} />{wd.format(x.date)}, {x.time}</li>
-                  <li><Icon name="clock" size={18} />{s.course.duration(d.durationHours)}</li>
+                  <li><Icon name="cap" size={18} />{s.pkg.count(d.courses.length)}</li>
                   <li><Icon name="video" size={18} />{s.course.online}</li>
                   <li class:list={{ pending: d.price === null }}>{formatPrice(d.price, lang, s.course.pricePending)}</li>
                 </ul>
@@ -53,7 +53,7 @@ const wd = new Intl.DateTimeFormat(loc, { weekday: 'long' });
                 {x.seats !== null && <span class:list={['seats', { full }]}>{c.seats(x.seats)}</span>}
                 {full
                   ? <span class="btn btn-sm btn-soft" aria-disabled="true">{c.full}</span>
-                  : <a class="btn btn-primary btn-sm" href={r('enrol', lang, `?izbor=e:${x.course.key}&termin=${x.iso}`)} aria-label={`${c.enrol}: ${d.title}, ${wd.format(x.date)} ${x.time}`}>{c.enrol}</a>}
+                  : <a class="btn btn-primary btn-sm" href={r('enrol', lang, `?izbor=p:${x.pkg.key}&termin=${x.iso}`)} aria-label={`${c.enrol}: ${d.title}, ${wd.format(x.date)} ${x.time}`}>{c.enrol}</a>}
               </div>
             </li>
           );
@@ -68,7 +68,7 @@ const wd = new Intl.DateTimeFormat(loc, { weekday: 'long' });
         </div>
         <div class="btn-row">
           <a class="btn btn-primary" href={r('enrol', lang)}><Icon name="mail" size={22} />{c.emptyCta}</a>
-          <a class="btn btn-ghost" href={r('courses', lang)}>{c.all}</a>
+          <a class="btn btn-ghost" href={r('packages', lang)}>{c.all}</a>
         </div>
       </div>
     )}

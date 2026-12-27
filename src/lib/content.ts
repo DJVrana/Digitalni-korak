@@ -2,7 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang, Alternates } from '@/i18n/routes';
 import { itemUrl } from '@/i18n/routes';
 
+/** Modul – dio edukacije, bez vlastite stranice. */
 export type Course = CollectionEntry<'courses'> & { key: string; lang: Lang };
+/** Edukacija (kolekcija `packages`) – skup modula. */
 export type Pkg = CollectionEntry<'packages'> & { key: string; lang: Lang };
 export type Post = CollectionEntry<'blog'> & { key: string; lang: Lang; minutes: number };
 
@@ -29,6 +31,11 @@ export async function getPackages(lang: Lang): Promise<Pkg[]> {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Moduli koje edukacija uključuje, redoslijedom iz edukacije. */
+export function modulesOf(pkg: Pkg, courses: Course[]): Course[] {
+  return pkg.data.courses.map((k) => courses.find((c) => c.key === k)).filter(Boolean) as Course[];
+}
+
 export function readingMinutes(text: string): number {
   const words = text.trim().split(/\s+/).length;
   return Math.max(1, Math.round(words / 200));
@@ -44,7 +51,7 @@ export async function getPosts(lang: Lang): Promise<Post[]> {
 
 /** Pronalazi istu stavku na drugom jeziku (preko zajedničkog ključa) za hreflang i izbornik jezika. */
 export async function alternatesFor(
-  kind: 'courses' | 'packages' | 'blog',
+  kind: 'packages' | 'blog',
   key: string,
 ): Promise<Alternates> {
   const all = await getCollection(kind, (e) => showDrafts || !e.data.draft);
@@ -74,7 +81,7 @@ export function formatPrice(price: number | null, lang: Lang, pending: string) {
 }
 
 export interface UpcomingSession {
-  course: Course;
+  pkg: Pkg;
   date: Date;
   time: string;
   seats: number | null;
@@ -86,11 +93,11 @@ export interface UpcomingSession {
 export async function getUpcoming(lang: Lang): Promise<UpcomingSession[]> {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const courses = await getCourses(lang);
-  return courses
-    .flatMap((course) =>
-      course.data.sessions.map((s) => ({
-        course,
+  const packages = await getPackages(lang);
+  return packages
+    .flatMap((pkg) =>
+      pkg.data.sessions.map((s) => ({
+        pkg,
         date: s.date,
         time: s.time,
         seats: s.seats ?? null,

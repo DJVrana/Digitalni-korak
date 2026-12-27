@@ -4,15 +4,14 @@ import Icon from './Icon.astro';
 import { t } from '@/i18n/ui';
 import { r, type Lang } from '@/i18n/routes';
 import { forms } from '@/config/site';
-import type { Course } from '@/lib/content';
+import type { Pkg } from '@/lib/content';
 
-interface Props { lang: Lang; courses: Course[] }
-const { lang, courses } = Astro.props;
+interface Props { lang: Lang; packages: Pkg[] }
+const { lang, packages } = Astro.props;
 const s = t(lang).form;
 const id = 'contact';
 const sid = `${id}-ok`;
 const other = lang === 'hr' ? 'Nešto drugo / nisam siguran' : 'Something else / not sure';
-const pk = lang === 'hr' ? 'Paketi edukacija' : 'Course packages';
 const split = s.consentContact.split(lang === 'hr' ? 'Politiku privatnosti' : 'Privacy Policy');
 ---
 <form class="form" novalidate data-form data-kind="contact" data-provider={forms.provider} data-endpoint={forms.endpoint ?? ''} data-success={sid} data-msgs={JSON.stringify(s)}>
@@ -38,8 +37,7 @@ const split = s.consentContact.split(lang === 'hr' ? 'Politiku privatnosti' : 'P
     <div class="field">
       <label for={`${id}-topic`}>{s.topic}</label>
       <select id={`${id}-topic`} name="topic">
-        {courses.map((c) => <option>{c.data.title}</option>)}
-        <option>{pk}</option>
+        {packages.map((p) => <option>{p.data.title}</option>)}
         <option selected>{other}</option>
       </select>
     </div>

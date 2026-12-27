@@ -13,4 +13,4 @@ order: 20
 price: null
 ---
 
-Paket pokriva tri stvari koje svakom malom poslu trebaju: tekstove (ponude, odgovore, objave), web stranicu i vizualne materijale. Nakon paketa sve to možete pripremati sami, brže i bez vanjskih troškova za svaku sitnicu.
+Edukacija pokriva tri stvari koje svakom malom poslu trebaju: tekstove (ponude, odgovore, objave), web stranicu i vizualne materijale. Nakon edukacije sve to možete pripremati sami, brže i bez vanjskih troškova za svaku sitnicu.

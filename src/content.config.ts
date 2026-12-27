@@ -6,11 +6,19 @@ const generateId = ({ entry }: { entry: string }) => entry.replace(/\.md$/, '');
 
 /*
  * Sadržaj je organiziran po jezicima: src/content/<kolekcija>/<hr|en>/<ključ>.md
- * Ista datoteka (isti ključ) u obje mape = ista edukacija / paket / članak na dva jezika.
+ * Ista datoteka (isti ključ) u obje mape = ista edukacija / modul / članak na dva jezika.
  * Polje `slug` određuje URL na pojedinom jeziku (SEO), pa HR i EN mogu imati različite adrese.
  * Ovu strukturu koristi i CMS (public/admin/config.yml).
  */
 
+const sessions = z
+  .array(z.object({ date: z.coerce.date(), time: z.string(), seats: z.number().int().min(0).nullable().optional(), note: z.string().optional() }))
+  .default([]);
+
+/*
+ * Moduli – dijelovi edukacija (npr. "ChatGPT za početnike"). Nemaju vlastitu stranicu,
+ * prikazuju se samo unutar edukacije (kolekcija `packages`) koja ih uključuje.
+ */
 const courses = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/courses', generateId }),
   schema: z.object({
@@ -20,22 +28,12 @@ const courses = defineCollection({
     category: z.enum(['ai-basics', 'business', 'web', 'design']),
     level: z.enum(['beginner', 'intermediate', 'advanced']),
     durationHours: z.number().default(2),
-    price: z.number().nullable().default(null),
-    popular: z.boolean().default(false),
     order: z.number().default(100),
-    outcomes: z.array(z.string()).default([]),
-    program: z.array(z.string()).default([]),
-    forWhom: z.array(z.string()).default([]),
-    prerequisites: z.array(z.string()).default([]),
-    sessions: z
-      .array(z.object({ date: z.coerce.date(), time: z.string(), seats: z.number().int().min(0).nullable().optional(), note: z.string().optional() }))
-      .default([]),
-    seoTitle: z.string().optional(),
-    seoDescription: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });
 
+/* Edukacije (u kodu `packages`) – svaka objedinjuje nekoliko modula u logičan slijed. */
 const packages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/packages', generateId }),
   schema: z.object({
@@ -48,6 +46,8 @@ const packages = defineCollection({
     price: z.number().nullable().default(null),
     featured: z.boolean().default(false),
     order: z.number().default(100),
+    /** Termini (datum početka edukacije). Prikazuju se u "Sljedeće edukacije" i u prijavi. */
+    sessions,
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
     draft: z.boolean().default(false),
@@ -66,7 +66,7 @@ const blog = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     featured: z.boolean().default(false),
-    /** Ključevi edukacija koje se preporučuju na kraju članka (npr. 'chatgpt-za-pocetnike'). */
+    /** Ključevi modula (npr. 'chatgpt-za-pocetnike'); na kraju članka preporučuju se edukacije koje ih sadrže. */
     courses: z.array(z.string()).default([]),
     seoTitle: z.string().optional(),
     draft: z.boolean().default(false),

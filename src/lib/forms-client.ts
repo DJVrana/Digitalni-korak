@@ -5,7 +5,7 @@
  * {
  *   "type": "enrollment", "lang": "hr",
  *   "name": "…", "email": "…", "phone": "…",
- *   "choice": { "kind": "course" | "package", "key": "chatgpt-za-pocetnike", "title": "ChatGPT za početnike" },
+ *   "choice": { "kind": "package", "key": "ai-pocetni-paket", "title": "AI početni paket" },  // "package" = edukacija
  *   "session": "2027-01-15T18:00" | "first-available",
  *   "consent": true, "submittedAt": "ISO datum", "page": "/prijava/"
  * }

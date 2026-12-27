@@ -7,7 +7,7 @@ export const faq: Record<Lang, Array<{ q: string; a: string }>> = {
   hr: [
     {
       q: 'Trebam li prethodno znanje o umjetnoj inteligenciji?',
-      a: 'Ne. Početne edukacije kreću od samog početka i objašnjavaju sve bez stručnih izraza. Dovoljno je da znate koristiti internet i e-poštu.',
+      a: 'Ne. Početna edukacija kreće od samog početka i objašnjava sve bez stručnih izraza. Dovoljno je da znate koristiti internet i e-poštu.',
     },
     {
       q: 'Trebam li instalirati neke programe?',
@@ -19,11 +19,11 @@ export const faq: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: 'Koliko traje edukacija?',
-      a: 'U pravilu dva sata, s kratkom pauzom. To je dovoljno da naučite nešto konkretno, a nije previše za jedno popodne.',
+      a: 'Svaka edukacija sastoji se od nekoliko modula. Modul u pravilu traje dva sata, s kratkom pauzom. To je dovoljno da naučite nešto konkretno, a nije previše za jedno popodne.',
     },
     {
       q: 'Mogu li sudjelovati ako sam potpuni početnik?',
-      a: 'Naravno. Edukacije označene razinom „Početnik” namijenjene su upravo vama. Radimo polako, korak po korak, i nitko neće očekivati da sve znate unaprijed.',
+      a: 'Naravno. Naša početna edukacija namijenjena je upravo vama. Radimo polako, korak po korak, i nitko neće očekivati da sve znate unaprijed.',
     },
     {
       q: 'Mogu li postavljati pitanja tijekom edukacije?',
@@ -41,7 +41,7 @@ export const faq: Record<Lang, Array<{ q: string; a: string }>> = {
   en: [
     {
       q: 'Do I need any prior knowledge of artificial intelligence?',
-      a: 'No. Our beginner courses start right at the beginning and explain everything without jargon. All you need is to be able to use the internet and email.',
+      a: 'No. Our starter course begins right at the beginning and explains everything without jargon. All you need is to be able to use the internet and email.',
     },
     {
       q: 'Do I need to install any software?',
@@ -53,11 +53,11 @@ export const faq: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: 'How long does a course last?',
-      a: 'Usually two hours, with a short break. That is enough to learn something concrete without taking up your whole afternoon.',
+      a: 'Each course is made up of several modules. A module usually lasts two hours, with a short break. That is enough to learn something concrete without taking up your whole afternoon.',
     },
     {
       q: 'Can I take part if I am a complete beginner?',
-      a: 'Of course. Courses marked “Beginner” are designed for you. We go slowly, step by step, and nobody expects you to know anything in advance.',
+      a: 'Of course. Our starter course is designed for you. We go slowly, step by step, and nobody expects you to know anything in advance.',
     },
     {
       q: 'Can I ask questions during the course?',

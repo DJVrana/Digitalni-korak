@@ -1,8 +1,8 @@
 /**
  * Predavači Digitalnog koraka.
- * Dok je popis prazan, testna verzija prikazuje označena prazna mjesta,
- * a verzija za objavu (npm run build:launch) skriva cijelu sekciju.
- * Ne upisivati izmišljene biografije ni iskustvo.
+ * Sekcija "Tko stoji iza Digitalnog koraka?" uvijek prikazuje opis tima iz
+ * src/data/copy.ts (team.sub i team.traits). Predavači upisani ovdje
+ * prikazuju se ispod tog opisa. Ne upisivati izmišljene biografije ni iskustvo.
  *
  * Primjer unosa:
  * {
