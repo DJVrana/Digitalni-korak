@@ -4,13 +4,13 @@ import Icon from './Icon.astro';
 import { t } from '@/i18n/ui';
 import { r, type Lang } from '@/i18n/routes';
 import { forms } from '@/config/site';
-import type { Course, Pkg } from '@/lib/content';
+import type { Pkg } from '@/lib/content';
 
-interface Props { lang: Lang; courses: Course[]; packages: Pkg[]; preselect?: string; id?: string }
-const { lang, courses, packages, preselect, id = 'enrol' } = Astro.props;
+interface Props { lang: Lang; packages: Pkg[]; preselect?: string; id?: string }
+const { lang, packages, preselect, id = 'enrol' } = Astro.props;
 const s = t(lang).form;
 const fmt = new Intl.DateTimeFormat(lang === 'hr' ? 'hr-HR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const sessionsOf = (c: Course) => c.data.sessions.map((x) => ({ v: `${x.date.toISOString().slice(0, 10)}T${x.time}`, l: `${fmt.format(x.date)}, ${x.time}${x.note ? ` – ${x.note}` : ''}` }));
+const sessionsOf = (p: Pkg) => p.data.sessions.map((x) => ({ v: `${x.date.toISOString().slice(0, 10)}T${x.time}`, l: `${fmt.format(x.date)}, ${x.time}${x.note ? ` – ${x.note}` : ''}` }));
 const msgs = { ...s };
 const sid = `${id}-ok`;
 ---
@@ -21,14 +21,9 @@ const sid = `${id}-ok`;
     <label for={`${id}-choice`}>{s.choice}</label>
     <select id={`${id}-choice`} name="choice" required aria-describedby={`${id}-choice-err`}>
       <option value="">{s.choosePlaceholder}</option>
-      <optgroup label={s.groupPackages}>
-        {packages.map((p) => <option value={`p:${p.key}`} selected={preselect === `p:${p.key}`}>{p.data.title}</option>)}
-      </optgroup>
-      <optgroup label={s.groupCourses}>
-        {courses.map((c) => (
-          <option value={`e:${c.key}`} selected={preselect === `e:${c.key}`} data-sessions={JSON.stringify(sessionsOf(c))}>{c.data.title}</option>
-        ))}
-      </optgroup>
+      {packages.map((p) => (
+        <option value={`p:${p.key}`} selected={preselect === `p:${p.key}`} data-sessions={JSON.stringify(sessionsOf(p))}>{p.data.title}</option>
+      ))}
     </select>
     <p class="err" id={`${id}-choice-err`} data-error-for="choice" hidden></p>
   </div>

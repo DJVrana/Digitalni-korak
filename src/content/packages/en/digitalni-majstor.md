@@ -15,4 +15,4 @@ order: 30
 price: null
 ---
 
-Our most complete package: five courses covering advanced ChatGPT, Claude and other tools, building a website, design and automation. It is for people who want to choose and combine tools on their own, not just follow instructions.
+Our most complete course: five modules covering advanced ChatGPT, Claude and other tools, building a website, design and automation. It is for people who want to choose and combine tools on their own, not just follow instructions.

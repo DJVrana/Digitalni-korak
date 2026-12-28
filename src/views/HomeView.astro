@@ -4,7 +4,6 @@ import Icon from '@/components/Icon.astro';
 import HeroArt from '@/components/HeroArt.astro';
 import HeroCards from '@/components/HeroCards.astro';
 import PhotoSlot from '@/components/PhotoSlot.astro';
-import CourseCard from '@/components/CourseCard.astro';
 import PackageCard from '@/components/PackageCard.astro';
 import PostCard from '@/components/PostCard.astro';
 import Steps from '@/components/Steps.astro';
@@ -15,7 +14,6 @@ import MakeShowcase from '@/components/MakeShowcase.astro';
 import Upcoming from '@/components/Upcoming.astro';
 import Team from '@/components/Team.astro';
 import Testimonials from '@/components/Testimonials.astro';
-import Stats from '@/components/Stats.astro';
 import { copy } from '@/data/copy';
 import { faq } from '@/data/faq';
 import { categoryIcon, categoryOrder } from '@/data/categories';
@@ -33,7 +31,6 @@ const courses = await getCourses(lang);
 const packages = await getPackages(lang);
 const allPosts = await getPosts(lang);
 const posts = allPosts.slice(0, 3);
-const popular = courses.filter((x) => x.data.popular).slice(0, 3);
 const words = c.h1.replace(/\.$/, '').split(' ');
 ---
 <Base lang={lang} title={c.title} description={c.description} active="home" alternates={routeAlternates('home')} og={`${lang}/home`}>
@@ -47,7 +44,7 @@ const words = c.h1.replace(/\.$/, '').split(' ');
         </h1>
         <p class="lead">{c.sub}</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href={r('courses', lang)}><Icon name="cap" size={24} />{c.ctaCourses}</a>
+          <a class="btn btn-primary" href="#edukacije"><Icon name="cap" size={24} />{c.ctaCourses}</a>
           <a class="btn btn-ghost" href={r('enrol', lang)}><Icon name="calendar" size={22} />{c.ctaReserve}</a>
         </div>
       </div>
@@ -80,30 +77,28 @@ const words = c.h1.replace(/\.$/, '').split(' ');
             <span class="t-ico ico-anim pop"><Icon name={categoryIcon[cat]} size={34} /></span>
             <h3>{s.categories[cat]}</h3>
             <p>{c.learn[cat]}</p>
-            <a class="link-more" href={r('courses', lang, `?tema=${cat}`)} aria-label={`${c.learnMore}: ${s.categories[cat]}`}><span>{c.learnMore}</span><Icon name="chevron" size={20} /></a>
           </article>
         ))}
       </div>
-      <Stats lang={lang} values={{ courses: courses.length, packages: packages.length, posts: allPosts.length, hours: courses[0]?.data.durationHours ?? 0 }} />
     </div>
   </section>
 
-  <section class="section section-tint">
+  <section class="section section-tint" id="edukacije">
     <div class="wrap">
       <div class="head-row">
         <div class="section-head left" data-reveal>
-          <h2 class="stepped left">{c.popularTitle}</h2>
-          <p>{c.popularSub}</p>
+          <h2 class="stepped left">{c.packagesTitle}</h2>
+          <p>{c.packagesSub}</p>
         </div>
-        <a class="btn btn-soft" href={r('courses', lang)}>{c.allCourses}</a>
+        <a class="btn btn-soft" href={r('packages', lang)}>{c.allPackages}</a>
       </div>
-      <div class="grid grid-3" data-reveal-group="90">
-        {popular.map((course) => <CourseCard course={course} lang={lang} />)}
+      <div class="grid grid-3 pk" data-reveal-group="100">
+        {packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} />)}
       </div>
     </div>
   </section>
 
-  <MakeShowcase lang={lang} courses={courses} />
+  <MakeShowcase lang={lang} packages={packages} />
 
   <section class="section">
     <div class="wrap">
@@ -117,19 +112,6 @@ const words = c.h1.replace(/\.$/, '').split(' ');
   </section>
 
   <Upcoming lang={lang} limit={4} tint />
-
-  <section class="section" id="paketi">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 class="stepped">{c.packagesTitle}</h2>
-        <p>{c.packagesSub}</p>
-      </div>
-      <div class="grid grid-3 pk" data-reveal-group="100">
-        {packages.map((p) => <PackageCard pkg={p} courses={courses} lang={lang} />)}
-      </div>
-      <p class="center-link"><a class="link-more" href={r('packages', lang)}><span>{c.allPackages}</span><Icon name="chevron" size={20} /></a></p>
-    </div>
-  </section>
 
   <WhyUs lang={lang} />
 
@@ -234,7 +216,7 @@ const words = c.h1.replace(/\.$/, '').split(' ');
   }
 
   .learn { padding-top: calc(var(--section) * 0.85); }
-  .topic { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem 1.2rem; }
+  .topic { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.6rem 1.5rem; }
   .t-ico { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--sky); color: var(--blue); margin-bottom: 0.4rem; }
   .topic h3 { margin: 0; font-size: 1.3rem; }
   .topic p { color: var(--muted); margin: 0; flex: 1; }

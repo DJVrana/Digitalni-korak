@@ -7,19 +7,18 @@ import { copy } from '@/data/copy';
 import { t } from '@/i18n/ui';
 import { r, routeAlternates, type Lang } from '@/i18n/routes';
 import { site } from '@/config/site';
-import { getCourses, getPackages } from '@/lib/content';
+import { getPackages } from '@/lib/content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = copy[lang].enrol;
 const s = t(lang);
-const courses = await getCourses(lang);
 const packages = await getPackages(lang);
 ---
 <Base lang={lang} title={c.title} description={c.description} active="enrol" alternates={routeAlternates('enrol')} og={`${lang}/enrol`}>
   <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: s.nav.enrol }]} />
   <section class="section">
     <div class="wrap e-grid">
-      <div class="card form-card"><EnrolForm lang={lang} courses={courses} packages={packages} id="enrol-main" /></div>
+      <div class="card form-card"><EnrolForm lang={lang} packages={packages} id="enrol-main" /></div>
       <aside class="side">
         <h2>{c.asideTitle}</h2>
         <ol class="after">

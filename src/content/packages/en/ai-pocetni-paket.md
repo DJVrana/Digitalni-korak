@@ -13,4 +13,4 @@ order: 10
 price: null
 ---
 
-Three courses that build on each other: first you get to know ChatGPT, then you use it at home, and finally for writing messages and emails. It works best to take them in order, a week or two apart, so you have time to practise in between.
+Three modules that build on each other: first you get to know ChatGPT, then you use it at home, and finally for writing messages and emails. It works best to take them in order, a week or two apart, so you have time to practise in between.

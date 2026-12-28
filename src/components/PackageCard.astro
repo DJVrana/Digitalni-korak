@@ -3,17 +3,17 @@ import Icon from './Icon.astro';
 import StepsArt from './StepsArt.astro';
 import { t } from '@/i18n/ui';
 import { itemUrl, r, type Lang } from '@/i18n/routes';
-import { formatPrice, type Pkg, type Course } from '@/lib/content';
+import { formatPrice, modulesOf, type Pkg, type Course } from '@/lib/content';
 
 interface Props { pkg: Pkg; courses: Course[]; lang: Lang; headingLevel?: 'h2' | 'h3' }
 const { pkg, courses, lang, headingLevel = 'h3' } = Astro.props;
 const s = t(lang);
 const d = pkg.data;
-const included = d.courses.map((k) => courses.find((c) => c.key === k)).filter(Boolean) as Course[];
+const included = modulesOf(pkg, courses);
 const hours = included.reduce((n, c) => n + c.data.durationHours, 0);
 const href = itemUrl('packages', lang, d.slug);
 const H = headingLevel;
-const perPkg = lang === 'hr' ? 'za cijeli paket' : 'for the whole package';
+const perPkg = lang === 'hr' ? 'za cijelu edukaciju' : 'for the whole course';
 ---
 <article class:list={['pkg', 'lift', { featured: d.featured }]}>
   <div class="art zoom"><StepsArt count={included.length} /></div>
@@ -30,7 +30,7 @@ const perPkg = lang === 'hr' ? 'za cijeli paket' : 'for the whole package';
       {included.map((c, i) => (
         <li style={`--td:${i * 110}ms`}>
           <span class="chk"><svg viewBox="0 0 24 24" class="tick" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-          <a href={itemUrl('courses', lang, c.data.slug)}>{c.data.title}</a>
+          <span>{c.data.title}</span>
         </li>
       ))}
     </ul>
@@ -65,8 +65,6 @@ const perPkg = lang === 'hr' ? 'za cijeli paket' : 'for the whole package';
   .list li { display: flex; gap: 0.6rem; align-items: flex-start; }
   .chk { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-top: 0.1rem; border-radius: 50%; background: var(--ok-bg); color: var(--ok); }
   .chk svg { width: 16px; height: 16px; }
-  .list a { color: var(--text); text-decoration: none; }
-  .list a:hover { color: var(--blue); text-decoration: underline; }
   .price-row { padding-top: 1rem; border-top: 1px solid var(--line); margin-bottom: 1rem; }
   .price { margin: 0; font: 800 2rem / 1.1 var(--font-head); color: var(--ink); display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
   .price span { font: 400 1rem var(--font-body); color: var(--muted); }
@@ -74,7 +72,7 @@ const perPkg = lang === 'hr' ? 'za cijeli paket' : 'for the whole package';
   .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .actions .btn { flex: 1 1 auto; white-space: nowrap; }
 
-  /* Digitalni majstor – suptilno istaknut */
+  /* Istaknuta edukacija (featured) */
   .featured { border: 2px solid var(--accent); box-shadow: 0 0 0 6px rgb(47 122 229 / 0.09), var(--shadow-pop); }
   .featured .art { background: linear-gradient(180deg, #d4e5fc, #fff); }
   .ribbon {

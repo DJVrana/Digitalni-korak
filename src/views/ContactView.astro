@@ -7,12 +7,12 @@ import { copy } from '@/data/copy';
 import { t } from '@/i18n/ui';
 import { r, routeAlternates, type Lang } from '@/i18n/routes';
 import { site } from '@/config/site';
-import { getCourses } from '@/lib/content';
+import { getPackages } from '@/lib/content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = copy[lang].contact;
 const s = t(lang);
-const courses = await getCourses(lang);
+const packages = await getPackages(lang);
 const socials = Object.entries(site.social) as Array<[keyof typeof site.social, string | null]>;
 const names = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn' };
 ---
@@ -20,7 +20,7 @@ const names = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube'
   <PageHero title={c.title} lead={c.lead} crumbs={[{ label: s.nav.home, href: r('home', lang) }, { label: c.title }]} />
   <section class="section">
     <div class="wrap k-grid">
-      <div class="card form-card"><ContactForm lang={lang} courses={courses} /></div>
+      <div class="card form-card"><ContactForm lang={lang} packages={packages} /></div>
       <aside class="side" data-reveal-group="90">
         <div class="box">
           <h2>{c.direct}</h2>
